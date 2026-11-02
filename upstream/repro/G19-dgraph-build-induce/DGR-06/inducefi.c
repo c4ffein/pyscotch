@@ -9,7 +9,7 @@ int main (int argc, char ** argv) {
   int rank, np, rc, i, b = atoi (argv[1]), nl = atoi (argv[2]);
   SCOTCH_Num * part, keep = 0;
   SCOTCH_Dgraph g, ig;
-  MPI_Init (&argc, &argv); MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); } MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
   SCOTCH_dgraphInit (&g, MPI_COMM_WORLD);
   ring_setup (rank, np, b, nl, 1);
   if (ring_build (&g, b, nl) != 0 || SCOTCH_dgraphGhst (&g) != 0) { fprintf (stderr, "r%d setup failed\n", rank); MPI_Abort (MPI_COMM_WORLD, 2); }

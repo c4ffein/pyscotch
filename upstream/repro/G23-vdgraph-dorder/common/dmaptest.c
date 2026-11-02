@@ -36,6 +36,7 @@ char *                      argv[])
   Gnum                vertadj;
   char                modeval;
   int                 o;
+  int                 thrdlvl;
 
   if (argc != 3) {
     fprintf (stderr, "usage: dmaptest graph c|x|n\n");
@@ -43,7 +44,7 @@ char *                      argv[])
   }
   modeval = argv[2][0];
 
-  MPI_Init (&argc, &argv);
+  MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdlvl); /* Threaded Scotch requires MPI_THREAD_MULTIPLE */
   MPI_Comm_rank (MPI_COMM_WORLD, &proclocnum);
 
   dgraphInit (&grafdat, MPI_COMM_WORLD);

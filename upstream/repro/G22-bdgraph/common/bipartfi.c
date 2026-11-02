@@ -46,9 +46,10 @@ main (int argc, char * argv[])
   Strat *             straptr;
   volatile long *     armed;
   int                 o, oglb;
+  int                 thrdlvl;
   double              balcalc;
 
-  MPI_Init (&argc, &argv);
+  MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdlvl); /* Threaded Scotch requires MPI_THREAD_MULTIPLE */
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   MPI_Comm_size (MPI_COMM_WORLD, &np);
   if (argc < 4) {

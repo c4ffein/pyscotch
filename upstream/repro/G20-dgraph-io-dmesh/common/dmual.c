@@ -13,7 +13,7 @@ int main (int argc, char * argv[]) {
   volatile long * armed = (volatile long *) dlsym (RTLD_DEFAULT, "fi_armed");
   SCOTCH_Num * vel, * eel;
   SCOTCH_Dmesh m; SCOTCH_Dgraph g;
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   vel = malloc ((ne + 1) * sizeof (*vel)); eel = malloc (ne * sizeof (*eel));
   for (i = 0; i <= ne; i ++) vel[i] = i;
   for (i = 0; i < ne; i ++) eel[i] = 0;

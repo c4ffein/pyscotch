@@ -7,7 +7,7 @@
 int main (int argc, char ** argv) {
   int rank, rc, b = atoi (argv[1]), incr = atoi (argv[2]);
   SCOTCH_Dgraph g;
-  MPI_Init (&argc, &argv); MPI_Comm_rank (MPI_COMM_WORLD, &rank);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); } MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   SCOTCH_dgraphInit (&g, MPI_COMM_WORLD);
   fi_arm (1);
   rc = SCOTCH_dgraphBuildGrid3D (&g, b, 4, 4, 2, incr, 0);

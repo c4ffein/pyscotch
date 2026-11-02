@@ -28,3 +28,11 @@ Trees (all built from the combined series = base-combined, plus my 8 commits for
   $INFRA/asan    pristine 7.0.17 ASan tree (used for the DMO-19 pristine runs)
 bin_basefi/ bin_buildfi/ bin_build/ bin_build64/ bin_builddbg/ : compiled drivers.
 ../tools_np_runs.txt : dgpart / dgmap / dgord at -np 1..4 on the 32-bit and 64-bit patched trees.
+
+7.0.18 round (WORK=work18/G22-bdgraph)
+  bipartfi.c now calls MPI_Init_thread (MPI_THREAD_MULTIPLE); scan.sh timeout 60 s.
+  Trees: $INFRA/asan (pristine ASan, bin_asan), basefi (pristine UBSan-only + pattern init, bin_basefi), pdbg (pristine
+  -DSCOTCH_DEBUG_ALL), build/build64/buildfi/builddbg (series). basefi/buildfi/build64 deleted after the runs.
+  ../DMO-03/scan_7018_*.txt, ../DMO-04/scan_7018_*.txt, ../DMO-09/probes.sh + check.py + probes_7018_*.txt,
+  ../DMO-19/probes.sh + probes_7018_*.txt, ../DMO-11/refrun.sh + ref_*.txt + SUMMARY.txt (before/after the ABS commits,
+  tree revabs = pristine with 64883044 d12fafc0 2ae72b81 6034c290 reverted), ../tools_np_runs_7018.txt (dgmap).

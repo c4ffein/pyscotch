@@ -15,7 +15,7 @@ int main (int argc, char ** argv) {
   SCOTCH_Num vert[3], edge[8], edlo[8], * edl = edlo;
   SCOTCH_Num N, g0, g1, prev, next;
   SCOTCH_Dgraph g;
-  MPI_Init (&argc, &argv); MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); } MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
   N = 4 * np; g0 = b + 4 * rank; g1 = g0 + 1;                    /* Global numbers: process r owns b+4r, b+4r+1; slots b+4r+2, b+4r+3 are holes */
   prev = (rank == 0) ? (b + 4 * (np - 1) + 1) : (g0 - 3);        /* Vertex 1 of previous process */
   next = (rank == np - 1) ? b : (g0 + 4);                        /* Vertex 0 of next process      */

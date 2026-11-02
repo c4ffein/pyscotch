@@ -1,5 +1,5 @@
-import json, os
-W = "/tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/work/G26-metis-dual-esmumps"
+import json, os, sys
+W = os.environ.get("G26_WORK") or sys.exit("set G26_WORK to the directory holding patches/ and alt/ of group G26")
 P = lambda n: f"{W}/patches/{n}"
 A = lambda n: f"{W}/alt/{n}"
 p1 = P("0001-Bugfix-apply-the-Fortran-null-array-convention-to-al.patch")

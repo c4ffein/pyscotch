@@ -31,3 +31,13 @@ on a 40x40 grid onto cmplt(64):
 failrealloc.c is an LD_PRELOAD realloc-fail shim kept for reference; it cannot be
 used together with ASan (ASan's own realloc interceptor wins), which is why the
 in-source hook above was used instead.
+
+7.0.18 round (non-debug ASan trees; hook applied identically to a copy of $INFRA/asan (hookp) and of the
+patched $WORK/build (hookq): the getenv hook above, plus the release-mode initial size forced to the debug one,
+`edxxsiz = 2 * grafptr->fronnbr + 1;`, so that kgraphMapFmEdgeResize is reached without SCOTCH_DEBUG_KGRAPH2):
+  GRA17_FAIL=1 ./gra17_hookp 40 64 "$STRAT"   (pristine 7.0.18, i.e. with upstream 25322c9a)
+    -> 26 x "kgraphMapFmEdgeResize: out of memory / kgraphMapFmPartAdd: cannot resize", FM keeps going, then
+       AddressSanitizer: heap-buffer-overflow READ ... _SCOTCHkgraphMapFm kgraph_map_fm.c:1606 (rc 1)
+  GRA17_FAIL=1 ./gra17_hookq 40 64 "$STRAT"   (series)
+    -> "kgraphMapFm: cannot add vertex (1)" / "kgraphMapMl2: cannot apply ascending strategy", then the
+       mapTerm NULL load in graphMapCompute2 (PS2-G13-1, G05's item, still present in 7.0.18).

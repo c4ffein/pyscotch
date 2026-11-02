@@ -22,3 +22,8 @@ allocation #123 on rank 0 is "hdgraphGather: out of memory (2)":
   patched:  exit=1, no crash, ranks 0,1 "cannot compute ordering".
   (ranks 2,3 return 0 in both cases: the two folded halves of hdgraphOrderNd2() do not agree on
   failure in release builds, hdgraph_order_nd.c:301-307, another group's file; see extra.json.)
+
+Correction (review round 2): the signal 11 at root nth=0,1 ("free(recvcnttab), uninitialised") occurs only in
+the kit's -ftrivial-auto-var-init=pattern build. In a plain -O1 build of pristine 7.0.18 the same runs return
+rc=1 on rank 0 and rc=0 on rank 1 without crashing (the uninitialised free is still undefined behaviour).
+The non-root nth=0 NULL dereference (signal 11) reproduces in both builds.

@@ -1,6 +1,6 @@
 CLI-23: esMUMPS orderLoad()/orderSave() validation and lost write errors
 Build: gcc -O0 -g -fsanitize=address,undefined -I<tree>/include oio.c -o oio -L<tree>/lib -lesmumps -lscotch -lscotcherr -lz -lm -lpthread
-Run (LD_LIBRARY_PATH=<tree>/lib UBSAN_OPTIONS=print_stacktrace=1 (pristine tree: INFRA/asan; patched: $WORK/build or $WORK/build64)): for m in 0 1 2 3 4 5 6; do ./oio $m; done
+Run (LD_LIBRARY_PATH=<tree>/lib UBSAN_OPTIONS=print_stacktrace=1 (<tree> = $PRISTINE_TREE or $PATCHED_TREE: an ASan/UBSan build of v7.0.18, resp. v7.0.18 + patches; use *_TREE64 for the 64-bit builds; see runall.sh)): for m in 0 1 2 3 4 5 6; do ./oio $m; done
 Pristine: mode 0 (rank 7 for 3 vertices) -> ASan heap-buffer-overflow WRITE in _ESMUMPSorderLoad (order_io.c:123);
 mode 1 (cblknbr=-1) -> SEGV; mode 2 (duplicate rank) and mode 3 (unsorted range array) -> load ret=0 (accepted),
 only orderCheck() rejects them; mode 4 (save with vertnbr == 0) -> ASan heap-buffer-overflow READ in _ESMUMPSorderSave

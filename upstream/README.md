@@ -44,6 +44,17 @@ upstream-report SCOTCH=7.0.17` builds it; `make docs-serve` serves it locally ne
   [review it started from](https://raw.githubusercontent.com/c4ffein/static-files/d5bd26372a8e9e37bd0ebcfea5d00127a6b790d6/projects/pyscotch/external_reports/scotch-bug-review-7-oct-2026-1c64e542-dc42-4f69-b178-bc8b576c5a58.pdf); [their README](https://github.com/c4ffein/static-files/blob/d5bd26372a8e9e37bd0ebcfea5d00127a6b790d6/projects/pyscotch/README.md) lists contents and sha256. A new round
   starts from the archive's `HANDOFF.md`.
 
+- **Upstream's own fixes are tracked too.** `scripts/gen_upstream_fixes.py --scotch-git CLONE --data
+  upstream/reports/<version>` writes `upstream_fixes.json`: every commit between the two releases, the findings it
+  targets with our verdict (correct / incomplete / wrong) and the reason, the patches we proposed for those findings
+  in the previous round (and whether they still apply to the new release), the series patches on top of the fix, and
+  for every series patch whether it applies alone to pristine Scotch or which earlier patches it needs
+  (`--reuse-applicability` skips that slow part when only the verdicts changed). The fix reviews' `details` and
+  `compared_with_ours`, and each finding's `ran` ("what we ran"), are Markdown (see `scripts/review_text.py`): a bold label paragraph (`**Wrong**`), then a numbered
+  list, code in backticks. The Tracker renders it as
+  "Upstream's fixes". A finding's `independent_review` records whether a second reviewer re-checked it and how
+  (`ran`, `source-read`, `not-checked`); absence of a verdict is never a confirmation.
+
 ## The loop
 
 1. A lead appears — a flaky test, a differential mismatch, a fuzzer crash, a

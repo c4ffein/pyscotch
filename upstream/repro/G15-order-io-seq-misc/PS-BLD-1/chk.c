@@ -3,7 +3,7 @@
 ** usage: chk <graph.grf>
 ** Computes an ordering with both permtab and peritab, then corrupts permtab
 ** (swaps two entries, so that it is no longer the inverse of peritab) and
-** calls SCOTCH_graphOrderCheck(): pristine 7.0.17 returns 0.
+** calls SCOTCH_graphOrderCheck(): pristine 7.0.18 returns 0.
 */
 #include <stdio.h>
 #include <stdlib.h>

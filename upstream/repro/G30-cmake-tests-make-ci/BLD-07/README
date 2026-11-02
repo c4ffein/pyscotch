@@ -13,3 +13,8 @@ Results:
   new-good.status:   NEW script, good source:   exit status 0
 Logs alongside (old-broken.log shows "error: #error ...", then the script exits 0).
 ci/test_makefile.sh and ci/build_cmake.sh have no pipes.
+
+7.0.18 re-run (no compile needed): a shim "make" that prints an error and exits 2 is put first in PATH
+(shim/make), and each script runs in a scratch copy holding its ci/ directory and a dummy src/Makefile:
+  JOB_INT=32 ... PATH=shim:$PATH bash ./ci/build_makefile.sh
+  old-broken.status: v7.0.18 script -> exit status 0 ; new-broken.status: patched script -> exit status 1

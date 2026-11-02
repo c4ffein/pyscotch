@@ -734,6 +734,15 @@ to run). The same patch minus the already-merged change 3
 against the v7.0.17 tarball) restores a single partition: 3 x 30 fresh
 processes, 2 and 4 threads, plus the `h` strategy and the PT-Scotch legs.
 
+**Status (7.0.18, 2026-11-02):** unchanged. `bgraph_bipart_gg.c`,
+`bgraph_bipart_gg.h` and `gain.c` are identical in v7.0.17 and v7.0.18, so
+changes 1 and 2 are still missing. The pristine 7.0.18 fails
+`test_reproducibility.py` (`make bump SCOTCH=7.0.18`, 12 fresh processes):
+the `h` strategy at 4 threads gave 5 distinct partitions, and 3 of the 5
+gate tests failed. The 7.0.17 patch applies to 7.0.18 unchanged
+(`pyscotch/_scotch_patches/scotch-7.0.18-bgraph-bipart-gg-determinism.patch`);
+with it, the gate passes 3 times at 30 fresh processes per configuration.
+
 ThreadSanitizer cross-check on v7.0.17 (`-O1 -g -fsanitize=thread`, `gpart 4
 m16x16_b100000_v.grf`, 4 threads, 5 runs each): the unpatched build reports the
 seeding race every time (`intRandVal3`, `common_integer.c`, 8 report lines per

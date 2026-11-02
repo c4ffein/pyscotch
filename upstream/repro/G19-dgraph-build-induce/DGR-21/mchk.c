@@ -15,7 +15,7 @@ int main (int argc, char ** argv) {
   int b = atoi (argv[1]), rc, nsnd[1] = { 0 };
   SCOTCH_Num vert[4], edge[4];
   SCOTCH_Dgraph sg; Dgraph * g; DgraphMatchData m; DgraphCoarsenMulti mult[1]; Gnum * mate, * mt, vsd[2] = { 0, 0 };
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   vert[0] = b; vert[1] = b + 1; vert[2] = b + 3; vert[3] = b + 4;
   edge[0] = b + 1; edge[1] = b; edge[2] = b + 2; edge[3] = b + 1;
   SCOTCH_dgraphInit (&sg, MPI_COMM_WORLD);

@@ -41,7 +41,7 @@ main (int argc, char * argv[])
   long *              seen;
   int                 extra = 0;
 
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   MPI_Comm_size (MPI_COMM_WORLD, &np);
   if (argc < 5) {

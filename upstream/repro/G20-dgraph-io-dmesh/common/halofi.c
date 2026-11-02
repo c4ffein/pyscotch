@@ -12,7 +12,7 @@ int main (int argc, char * argv[]) {
   int rank, np, rc, rcs = -1;
   SCOTCH_Dgraph g; FILE * f, * out;
   volatile long * armed;
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   MPI_Comm_size (MPI_COMM_WORLD, &np);
   armed = (volatile long *) dlsym (RTLD_DEFAULT, "fi_armed");

@@ -8,7 +8,7 @@
 int main (int argc, char ** argv) {
   int rank, np, rc, b = atoi (argv[1]), nl = atoi (argv[2]);
   SCOTCH_Dgraph g;
-  MPI_Init (&argc, &argv); MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); } MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
   SCOTCH_dgraphInit (&g, MPI_COMM_WORLD);
   ring_setup (rank, np, b, nl, 0);
   fi_arm (1);

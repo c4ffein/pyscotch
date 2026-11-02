@@ -24,3 +24,7 @@ Audit of every object rule of src/libscotch, src/libscotchmetis, src/esmumps, sr
 Patched Makefile checks:
   touch hgraph_order_cc.h; make -n scotch | grep -c -- '-c hgraph_order_st.c'   -> 1 (was 0)
   touch library_arch_dom.c; make -n scotch | grep -o -- '-c library_arch[a-z_]*\.c' -> -c library_arch_dom.c
+
+7.0.18 re-run (verify18.txt), make -n in the built pristine copy and in the patched G30 tree:
+  touch src/libscotchmetis/parmetis.h -> pristine 5 objects (no parmetis_dgraph_dual_f.c), patched 6
+  touch hgraph_order_cc.h -> hgraph_order_st.c recompiled: pristine 0, patched 1

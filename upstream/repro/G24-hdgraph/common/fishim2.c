@@ -157,17 +157,23 @@ fi_caller (void * retadr)                         /* Name of the first Scotch ro
   return (sym);
 }
 
-static int
-fi_fail (void * retadr, int * scotchptr)          /* Decide whether this allocation fails; tell if Scotch block */
+static const char *
+fi_classify (void * retadr)                       /* 7.0.18 kit: resolve the caller OUTSIDE fi_mutex (dladdr/backtrace take the loader lock) */
 {
   const char *        sym;
 
-  *scotchptr = 0;
   if (fi_inside)
-    return (0);
+    return (NULL);
   fi_inside = 1;
   sym = fi_caller (retadr);
   fi_inside = 0;
+  return (sym);
+}
+
+static int
+fi_fail (const char * sym, int * scotchptr)       /* Decide whether this allocation fails; tell if Scotch block */
+{
+  *scotchptr = 0;
   if (sym == NULL)
     return (0);
   *scotchptr = 1;
@@ -202,10 +208,13 @@ malloc (size_t n)
   }
   if (fi_inside)                                  /* Nested allocation from backtrace(): no accounting */
     return (real_malloc (n));
-  pthread_mutex_lock (&fi_mutex);
-  if (fi_fail (__builtin_return_address (0), &isscotch)) {
-    pthread_mutex_unlock (&fi_mutex);
-    return (NULL);
+  {
+    const char *        sym = fi_classify (__builtin_return_address (0));
+    pthread_mutex_lock (&fi_mutex);
+    if (fi_fail (sym, &isscotch)) {
+      pthread_mutex_unlock (&fi_mutex);
+      return (NULL);
+    }
   }
   p = real_malloc (n);
   if (isscotch)
@@ -261,10 +270,13 @@ realloc (void * p, size_t n)
     if (q != NULL) memcpy (q, p, n);
     return (q);
   }
-  pthread_mutex_lock (&fi_mutex);
-  if (fi_fail (__builtin_return_address (0), &isscotch)) {
-    pthread_mutex_unlock (&fi_mutex);
-    return (NULL);
+  {
+    const char *        sym = fi_inside ? NULL : fi_classify (__builtin_return_address (0));
+    pthread_mutex_lock (&fi_mutex);
+    if (fi_fail (sym, &isscotch)) {
+      pthread_mutex_unlock (&fi_mutex);
+      return (NULL);
+    }
   }
   q = real_realloc (p, n);
   if (q != NULL) {                                /* Old block consumed (even when q == p, the record is refreshed) */

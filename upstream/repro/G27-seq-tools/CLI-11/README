@@ -1,6 +1,8 @@
 CLI-11: amk_grf passes un-based vertex numbers for labelled graphs; vertex lists never range-checked
 (tool: src/scotch/amk_grf.c; library: graphInduceList() reached by SCOTCH_archBuild0() and SCOTCH_graphInduceList()).
 
+List file format: the number of entries, then the entries (lab.lst = "2 10 40").
+The list files lab.lst, ok_b0.lst, ok_b1.lst and bad.lst were missing from the first version of this kit and are added here.
 Files: lab_b0.grf / lab_b1.grf (4-vertex labelled path, labels 10..40, base 0 / base 1), lab.lst (labels 10 40);
        unl_b0.grf / unl_b1.grf (gmk_m2 4 1 -b0 / -b1, unlabelled), ok_b0.lst (1 3), ok_b1.lst (2 4), bad.lst (3 90);
        m4x4_b1_elv.grf + m4x4_vertlist.txt (copies of src/check/data; labelled, base 1), m4x4_b0_elv.grf (gbase 0 of it);

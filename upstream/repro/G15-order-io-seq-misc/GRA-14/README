@@ -3,7 +3,7 @@ Files: inj.c (LD_PRELOAD malloc/realloc failure injector: fails the N-th call af
 (SCOTCH_graphCoarsen / SCOTCH_graphCoarsenMatch on bump.grf, then SCOTCH_graphCheck + SCOTCH_graphExit on success).
 Build: gcc -O0 -g -fPIC -shared inj.c -o inj.so -ldl
        gcc -O0 -g -fsanitize=address,undefined -I<tree>/include coarsen.c -o coarsen -L<tree>/lib -lscotch -lscotcherr -lz -lm -lpthread ./inj.so
-Run (LD_LIBRARY_PATH=<tree>/lib UBSAN_OPTIONS=print_stacktrace=1 (pristine tree: INFRA/asan; patched: $WORK/build or $WORK/build64), ASAN_OPTIONS=verify_asan_link_order=0:detect_leaks=1):
+Run (LD_LIBRARY_PATH=<tree>/lib UBSAN_OPTIONS=print_stacktrace=1 (<tree> = $PRISTINE_TREE or $PATCHED_TREE: an ASan/UBSan build of v7.0.18, resp. v7.0.18 + patches; use *_TREE64 for the 64-bit builds; see runall.sh), ASAN_OPTIONS=verify_asan_link_order=0:detect_leaks=1):
   for n in $(seq 1 60); do LD_PRELOAD=./inj.so SCOTCH_PTHREAD_NUMBER=1 ./coarsen <tree>/src/check/data/bump.grf $n; done
   for n in $(seq 1 90); do LD_PRELOAD=./inj.so SCOTCH_PTHREAD_NUMBER=4 ./coarsen <tree>/src/check/data/bump.grf $n; done
   for n in $(seq 1 12); do LD_PRELOAD=./inj.so SCOTCH_PTHREAD_NUMBER=1 ./coarsen <tree>/src/check/data/bump.grf $n match; done

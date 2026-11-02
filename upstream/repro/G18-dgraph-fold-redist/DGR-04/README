@@ -9,7 +9,7 @@ processes (as in test_scotch_dgraph_redist.c); mode 2: all vertices held by proc
 SCOTCH_dgraphCheck() and its adjacency compared with the ring through the vertex labels.
   mpicc <CFLAGS> -DSCOTCH_PTSCOTCH -I$B/include redistperm.c -o redistperm_<build> -L$B/lib -lptscotch -lscotch -lptscotcherr <LDFLAGS>
 
-Pristine 7.0.17 (INFRA/asan, 32-bit ASan):
+Pristine (same on 7.0.17 and 7.0.18; ASan build of the pristine tree, $INFRA/asan):
   mpirun --oversubscribe -np 2 ./redistperm_pristine32 4 0 2     (the review's reversed 4-cycle)
     ERROR: AddressSanitizer: memcpy-param-overlap ... #1 dgraphRedist2 dgraph_redist.c:469 #3 SCOTCH_dgraphRedist
   mpirun --oversubscribe -np 2 ./redistperm_pristine32 8 0 2
@@ -24,7 +24,7 @@ Patched (commit 0001): all 6 (np x mode x N x base) combinations pass on the 32-
 
 Regression test added to src/check/test_scotch_dgraph_redist.c (second case: all vertices to the
 last process with a reversed permutation, same executable and data, no Makefile/CMake change):
-  test_redist_new32 (test compiled against patched headers) vs pristine INFRA/asan lib, np=3:
+  test_redist_new32 (test compiled against patched headers) vs the pristine ASan lib ($INFRA/asan), np=3:
     bump.grf, bump_b100000.grf: ERROR: AddressSanitizer: memcpy-param-overlap, rc=1
   test_redist_new_plain vs $WORK/pristinefi/lib (plain build): "dgraphCheck: arc data do not match",
     "main: invalid redistributed graph (2)", rc=1

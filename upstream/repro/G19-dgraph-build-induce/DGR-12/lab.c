@@ -15,7 +15,7 @@ int main (int argc, char ** argv) {
   const char * v = argv[1]; int b = atoi (argv[2]);
   SCOTCH_Num vert[2], vend[2], lbl[2], edge[8], nxt, prv;
   SCOTCH_Dgraph g;
-  MPI_Init (&argc, &argv); MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); } MPI_Comm_rank (MPI_COMM_WORLD, &rank); MPI_Comm_size (MPI_COMM_WORLD, &np);
   bad = (np > 1) ? 1 : 0;
   lbl[0] = 100 * (rank + 1) + 1; lbl[1] = 100 * (rank + 1) + 2;
   if (! strcmp (v, "dup") && rank == bad) lbl[1] = lbl[0];

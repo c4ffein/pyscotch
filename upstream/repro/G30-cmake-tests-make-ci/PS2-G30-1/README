@@ -19,3 +19,9 @@ Patched (commit "Bugfix: link all object files into libraries in Makefile's"):
 
 Why CI never saw it: ci/Makefile.inc uses LIB=.a, AR=ar, ARFLAGS=-ruv, for which $(?) is the archive idiom.
 src/libscotchmetis/Makefile has used $(^) since the 6.0 import (git blame eca6fb5).
+
+7.0.18 re-run (verify18.txt): pristine_asan = cp -rp of $INFRA/asan; build = G30 patched tree.
+  touch src/libscotch/graph.c; make -C src scotch
+  pristine: 1355 symbols -> 3, "gcc -shared -o libscotch.so graph.o", top-level rc=2, 10 undefined references
+  patched : 1355 -> 1355, rc=0 (all objects passed to the link)
+7.0.18 did not change the link rules: src/libscotch/Makefile:3575-3595 and src/esmumps/Makefile:206 still use $(?).

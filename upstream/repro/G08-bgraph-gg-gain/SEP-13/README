@@ -1,10 +1,14 @@
+NOTE (corrected copy): all file:line references in sections 1-2 below are Scotch 7.0.17 line numbers. In 7.0.18 the same
+code is at common_integer.c:435 (intRandVal3, thread 0) and common_integer.c:288 (intRandSpawn, worker); the 7.0.18 re-run
+is documented in README18.txt (tsan18_*.txt). Set WORK and INFRA to your own build directories (they replace the original absolute paths).
+
 SEP-13 (+ PS2-G08-1 deterministic option): threaded bgraphBipartGg() seeding race and
 thread-count dependence. Graph: src/check/data/m16x16_b100000_v.grf, gpart into 4 parts,
 default strategy, one fresh process per run, partition files compared by md5sum.
 
-Builds: pristine 32-bit ASan = /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/infra/asan ; patched = /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/work/G08-bgraph-gg-gain/build (series 0001-0004);
+Builds: pristine 32-bit ASan = $INFRA/asan ; patched = $WORK/G08-bgraph-gg-gain/build (series 0001-0004);
 spawn_only = series up to 0002 (SEP-13 fix without the deterministic-option fix);
-pristine TSan = /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/infra/tsan/pristine ; patched TSan = /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/work/G08-bgraph-gg-gain/tsan (-O1 -fsanitize=thread).
+pristine TSan = $INFRA/tsan/pristine ; patched TSan = $WORK/G08-bgraph-gg-gain/tsan (-O1 -fsanitize=thread).
 
 1. Determinism (30 fresh processes per thread count):
    for thr in 1 2 4 8; do for i in $(seq 1 30); do
@@ -19,7 +23,7 @@ pristine TSan = /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a
    strat/ shows it: 'r{sep=h{pass=20}}' thr1 != thr2 == thr4 ; 'r{sep=m{...}}' variants thr1 == thr2 == thr4 ; k=2 thr1 == thr2.
 
 2. ThreadSanitizer, 4 threads, SCOTCH_DETERMINISTIC=1 (tsan_pristine_*.txt) and =0 (tsan_pristine_d0_*.txt):
-   SCOTCH_DETERMINISTIC=1 SCOTCH_PTHREAD_NUMBER=4 LD_LIBRARY_PATH=/tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/infra/tsan/pristine/lib /tmp/claude-1000/-home-dev-workspace-pyscotch/087f3d41-a5d8-4b0a-9260-769d70cf8179/scratchpad/infra/tsan/pristine/bin/gpart 4 m16x16_b100000_v.grf /dev/null
+   SCOTCH_DETERMINISTIC=1 SCOTCH_PTHREAD_NUMBER=4 LD_LIBRARY_PATH=$INFRA/tsan/pristine/lib $INFRA/tsan/pristine/bin/gpart 4 m16x16_b100000_v.grf /dev/null
    pristine det=1: 19/18/19 reports per run: gain.c:311 (gainTablAddLog, 14), bgraph_bipart_gg.c:216 (gainTablDel macro, 2),
      common_integer.c:443 intRandVal3 (thread 0) vs common_integer.c:296 intRandSpawn (worker) (1), bgraph_bipart_fm.c:524 (1).
    pristine det=0: 26/24 reports: gain.c:311 (27), gg.c:216/245 (7), intRandVal3/intRandSpawn (4), graph_match_scan.c (12, by design).

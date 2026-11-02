@@ -1,6 +1,6 @@
 DGR-14: abs() on a pointer difference in dgraphRedist2() debug checks: fixed in 7.0.17 (f545452)
 ==================================================================================================
-  git -C INFRA/scotch.git diff v7.0.16 v7.0.17 -- src/libscotch/dgraph_redist.c
+  git -C $INFRA/scotch.git diff v7.0.16 v7.0.17 -- src/libscotch/dgraph_redist.c
   -      if (abs ((dstedloloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) {
   +      if (ABS ((dstedloloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) {
   (and the same at the edge array check)   common.h: #define ABS(x) MAX ((x), -(x))

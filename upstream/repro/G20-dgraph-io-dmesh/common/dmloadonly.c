@@ -9,7 +9,7 @@
 int main (int argc, char * argv[]) {
   int rank, rc; SCOTCH_Dmesh m; FILE * f;
   char buf[1024]; const char * p; char * q;
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   for (p = argv[1], q = buf; *p; p ++) { if (p[0]=='%'&&p[1]=='r'){q+=sprintf(q,"%d",rank);p++;} else *q++=*p; }
   *q = '\0';

@@ -43,10 +43,10 @@
 <section class="cover">
   <div class="eyebrow">PyScotch · independent QA for Scotch</div>
   <h1>Scotch {{ ver }} — where the {{ prev.version }} findings stand</h1>
-  <p class="muted">Generated {{ generated }} · {{ total }} leads from an external review of {{ prev.version }} (commit <code>{{ prev.commit }}</code>), each re-checked against {{ ver }}{% if new|length %}, plus {{ new|length }} defects found while checking{% endif %}.</p>
+  <p class="muted">Generated {{ generated }} · {{ total }} leads from an external review of {{ review.version or prev.version }} (commit <code>{{ review.commit or prev.commit }}</code>), each re-checked against {{ ver }}{% if new|length %}, plus {{ new|length }} defects found while checking{% endif %}.</p>
   <p class="small">Every finding below links from the index; patch sketches open with a click (the PDF prints them open).</p>
   <div class="credit">
-    <b>Credit.</b> The leads come from <b>{{ review.author }}</b>’s review of Scotch {{ prev.version }} ({{ review.date }}). We cite its identifiers
+    <b>Credit.</b> The leads come from <b>{{ review.author }}</b>’s review of Scotch {{ review.version or prev.version }} ({{ review.date }}). We cite its identifiers
     (<code>COR-01</code> …) and re-state every defect in our own words; we do not reproduce the review. Everything below the identifier —
     status in {{ ver }}, evidence, reproducers, fix options — is PyScotch’s own verification{% if verifier %} ({{ verifier }}){% endif %}.
     Items marked <i>PS-…</i> were not in the review.
@@ -142,7 +142,7 @@
   <div class="f-head"><span class="f-id">{{ f.id }}</span>
     <span class="f-title">{% if f.our_title %}{{ f.our_title }}{% else %}<span class="pending">title pending</span>{% endif %}</span>
     {{ status(f.status) }}{{ method(f.method) }}</div>
-  <div class="f-meta">review severity: {{ f.claimed_severity }}{% if f.severity %} · ours: <span class="sev-ours">{{ f.severity }}</span>{% if f.severity_note %} ({{ f.severity_note }}){% endif %}{% endif %} · history: reported in {{ prev.version }}, {{ labels.get(f.status, f.status) }} in {{ ver }} · <code>{{ f.location or '—' }}</code></div>
+  <div class="f-meta">review severity: {{ f.claimed_severity }}{% if f.severity %} · ours: <span class="sev-ours">{{ f.severity }}</span>{% if f.severity_note %} ({{ f.severity_note }}){% endif %}{% endif %} · history: reported in {{ review.version or prev.version }}, {{ labels.get(f.status, f.status) }} in {{ ver }} · <code>{{ f.location or '—' }}</code></div>
   {% if f.needs %}<div class="f-meta"><b>Not run:</b> {{ needs_labels.get(f.needs, f.needs) }}{% if f.needs_note %} — {{ f.needs_note }}{% endif %}</div>{% endif %}
   {% if f.upstream_change %}<h4>Upstream change</h4><p class="small">{{ f.upstream_change }}</p>{% endif %}
   <h4>Evidence</h4><pre>{{ f.evidence }}</pre>

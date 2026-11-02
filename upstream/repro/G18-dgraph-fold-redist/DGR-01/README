@@ -20,7 +20,7 @@ Patched (series applied, same commands against $WORK/buildfi/lib and ./bin_build
   Also verified: np=3 part 1 (rank 2 sole receiver, base 1) nth=0..7; np=4 base 1 (DGR-02).
 
 Twin hdgraphFold2() exercised through SCOTCH_dgraphOrderCompute() (orderfi, m16x16.grf, np=4):
-  ./scan.sh $WORK/pristinefi/lib ./bin_pristinefi/orderfi 4 0 82 96 -- $INFRA/v7.0.17/src/check/data/m16x16.grf
+  ./scan.sh $WORK/pristinefi/lib ./bin_pristinefi/orderfi 4 0 82 96 -- $INFRA/v7.0.18/src/check/data/m16x16.grf
   pristine: HANG at every hdgraphFold2()/dgraphFoldComm() allocation (#82-#88, #94-#96 on rank 0;
   #82-#84, #90-#96 on rank 2); patched: exit=1 with "cannot compute ordering" on all four ranks.
   (#89 on rank 2 crashes on both: unchecked memRealloc() in hdgraphInduceList(), see extra.json.)

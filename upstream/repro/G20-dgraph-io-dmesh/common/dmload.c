@@ -24,7 +24,7 @@ main (int argc, char * argv[])
   char *              q;
   volatile long *     armed;
 
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   MPI_Comm_size (MPI_COMM_WORLD, &np);
   for (i = 2; i < argc; i ++) {

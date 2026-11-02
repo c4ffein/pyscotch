@@ -20,7 +20,7 @@ main (int argc, char * argv[])
   volatile long *     armed;
   long *              seen;
 
-  MPI_Init (&argc, &argv);
+  { int thrdprov; MPI_Init_thread (&argc, &argv, MPI_THREAD_MULTIPLE, &thrdprov); }
   MPI_Comm_rank (MPI_COMM_WORLD, &rank);
   SCOTCH_dgraphInit (&g, MPI_COMM_WORLD);
   file = (rank == 0) ? fopen (argv[1], "r") : NULL;
