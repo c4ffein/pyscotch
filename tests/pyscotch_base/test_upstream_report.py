@@ -406,3 +406,218 @@ def test_merge_audit_keeps_one_finding_per_id_when_several_groups_record_it(tmp_
     cor01 = next(f for f in data["findings"] if f["id"] == "COR-01")
     assert cor01["group"] == "G01" and cor01["also"][0]["our_title"] == "G02's view of COR-01"
     assert set(cor01["also"][0]["patch_files"]) <= set(cor01["patch_files"]), "patches of every view are kept"
+
+
+def test_carry_then_merge_adds_a_version_column_and_keeps_untouched_kits(tmp_path):
+    repo, work = _repo_with_patches(tmp_path)
+    (work / "G01" / "repro" / "COR-01").mkdir(parents=True)
+    (work / "G01" / "repro" / "COR-01" / "old.c").write_text("/* 7.0.17 kit */\n")
+    dest17 = _ingest_two(tmp_path)
+    repro_root = tmp_path / "repro"
+    gur.merge_audit(work, dest17, repro_root=repro_root)
+    (dest17 / "meta.json").write_text(json.dumps({"review": {"author": "R"}, "previous": {"version": "7.0.16"}}))
+    dest18 = tmp_path / "data18"
+    gur.carry("7.0.18", dest17, dest18)
+    with pytest.raises(SystemExit):
+        gur.carry("7.0.17", dest17, tmp_path / "older")
+    assert json.loads((dest18 / "meta.json").read_text())["previous"]["version"] == "7.0.17"
+    # the 7.0.18 round: G01 audits COR-01 again, with a 7.0.18 location and a review of upstream's fix
+    work18 = tmp_path / "work18"
+    for g in ("G01", "G02"):
+        (work18 / g).mkdir(parents=True)
+        audit = json.loads((work / g / "audit.json").read_text())
+        for a in audit:
+            a.pop("location_7_0_17", None)
+            a["location_7_0_18"] = "a.c:9"
+            a["status"] = "fixed" if a["id"] == "COR-01" else a["status"]
+            a["upstream_fix_review"] = {"commit": "abc", "verdict": "correct", "details": "d"}
+            a["patch_files"] = []
+        (work18 / g / "audit.json").write_text(json.dumps(audit))
+        extra = json.loads((work / g / "extra.json").read_text())
+        (work18 / g / "extra.json").write_text(json.dumps(extra if g == "G02" else []))
+    (work18 / "G01" / "repro" / "COR-01").mkdir(parents=True)
+    (work18 / "G01" / "repro" / "COR-01" / "new.c").write_text("/* 7.0.18 kit */\n")
+    (work18 / "G01" / "extra.json").write_text(
+        json.dumps([{"local_id": "PS3-G01-1", "our_title": "n", "status": "still-present", "location_7_0_18": "b.c:1"}])
+    )
+    gur.merge_audit(work18, dest18, repro_root=repro_root)
+    data = json.loads((dest18 / "findings.json").read_text())
+    cor01 = next(f for f in data["findings"] if f["id"] == "COR-01")
+    assert cor01["history"]["7.0.17"] == "still-present" and cor01["history"]["7.0.18"] == "fixed"
+    assert cor01["location"] == "a.c:9" and cor01["upstream_fix_review"]["verdict"] == "correct"
+    new = {n["local_id"]: n for n in data["new"]}
+    assert new["PS3-G01-1"]["location"] == "b.c:1" and new["PS3-G01-1"]["history"] == {"7.0.18": "still-present"}
+    assert "PS2-G01-1" in new, "a further defect from the previous version is carried even if no group re-records it"
+    assert (repro_root / "G01" / "COR-01" / "old.c").is_file(), "kits are updated in place, not replaced"
+    assert (repro_root / "G01" / "COR-01" / "new.c").is_file()
+
+
+def test_merge_audit_keeps_a_patch_cited_by_another_group_in_its_own_folder(tmp_path):
+    repo, work = _repo_with_patches(tmp_path)
+    audit = json.loads((work / "G02" / "audit.json").read_text())
+    g01_patch = sorted((work / "G01" / "patches").glob("*.patch"))[0]
+    audit[0]["patch_files"] = audit[0]["patch_files"] + [str(g01_patch)]
+    (work / "G02" / "audit.json").write_text(json.dumps(audit))
+    dest = _ingest_two(tmp_path)
+    gur.merge_audit(work, dest)
+    own = sorted(p.name for p in (work / "G02" / "patches").glob("*.patch"))
+    assert sorted(p.name for p in (dest / "patches" / "G02").glob("*.patch")) == own, "no stray copy in G02's folder"
+    f = next(f for f in json.loads((dest / "findings.json").read_text())["findings"] if f["id"] == audit[0]["id"])
+    assert f"patches/G01/{g01_patch.name}" in f["patch_files"]
+
+
+# ---------------------------------------------------------------------------
+# The committed 7.0.18 data: what the Tracker renders must be internally consistent.
+# ---------------------------------------------------------------------------
+REPORT_718 = Path(__file__).resolve().parents[2] / "upstream" / "reports" / "7.0.18"
+
+_FIX_SPEC = importlib.util.spec_from_file_location(
+    "gen_upstream_fixes", Path(__file__).resolve().parents[2] / "scripts" / "gen_upstream_fixes.py"
+)
+guf = importlib.util.module_from_spec(_FIX_SPEC)
+_FIX_SPEC.loader.exec_module(guf)
+
+
+def _committed_718():
+    if not (REPORT_718 / "findings.json").is_file():
+        pytest.skip("no committed 7.0.18 report")
+    return json.loads((REPORT_718 / "findings.json").read_text())
+
+
+def test_every_committed_finding_says_whether_it_was_re_checked():
+    """A finding without an independent_review entry would look unreviewed: say so explicitly instead."""
+    data = _committed_718()
+    for f in data["findings"] + data["new"]:
+        ir = f.get("independent_review")
+        assert ir and ir.get("verdict"), f"{f.get('id') or f.get('local_id')} has no independent_review verdict"
+        assert ir["verdict"] in {"confirmed", "overstated", "wrong", "unverified", "understated", "not-reviewed"}
+        assert ir.get("method") in {"ran", "source-read", "not-checked"}
+
+
+def test_committed_series_matches_its_files_and_is_recorded_as_plain_apply():
+    data = _committed_718()
+    series = data["series"]
+    assert data["combined"]["count"] == len(series) == len(list((REPORT_718 / "series").glob("*.patch")))
+    nums = [Path(s["combined_file"]).name[:4] for s in series]
+    assert nums == [f"{i:04d}" for i in range(1, len(series) + 1)], "series numbers must be contiguous"
+    for s in series:
+        assert (REPORT_718 / s["combined_file"]).is_file() and (REPORT_718 / s["file"]).is_file()
+    ids = {f.get("id") or f.get("local_id") for f in data["findings"] + data["new"]}
+    for f in data["findings"] + data["new"]:
+        for p in f.get("patch_files") or []:
+            assert (REPORT_718 / p).is_file(), p
+    for s in series:
+        assert set(s["ids"]) <= ids, s["ids"]
+
+
+def test_upstream_fixes_data_refers_only_to_known_findings_and_patches():
+    path = REPORT_718 / "upstream_fixes.json"
+    if not path.is_file():
+        pytest.skip("no upstream_fixes.json")
+    fixes = json.loads(path.read_text())
+    data = _committed_718()
+    ids = {f.get("id") or f.get("local_id") for f in data["findings"] + data["new"]}
+    series = {s["combined_file"] for s in data["series"]}
+    assert set(fixes["patch_applicability"]) == series, "applicability must be recomputed when the series changes"
+    for c in fixes["commits"]:
+        for t in c["targets"]:
+            assert t["id"] in ids
+            assert t["verdict"] in {"correct", "incomplete", "wrong", "unrelated", ""}
+            for sp in t["series_patches"]:
+                assert sp["combined_file"] in series
+    for a in fixes["patch_applicability"].values():
+        assert a["applies_alone"] or a["needs"], "a patch that does not apply alone must name what it needs"
+
+
+def test_commit_classification_and_report_credit():
+    assert guf.classify("Style fix") == "style"
+    assert guf.classify("Generate documentation for v7.0.18") == "release"
+    assert guf.classify("Bugfix: x [report R. Perry]") == "fix"
+    m = guf.CREDIT.search("Set tighter boundary [completes scotch@c5baef93; report R. Perry]")
+    assert m and m.group(1) == "R. Perry"
+
+
+def test_committed_findings_do_not_guess_the_maintainers_pronouns():
+    """Nobody told us the maintainer's pronouns: the texts say 'upstream' or 'the maintainer', never he/his/him."""
+    import re
+
+    data = _committed_718()
+    pattern = re.compile(r"\b(he|his|him|himself)\b", re.IGNORECASE)
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield from walk(v, f"{where}/{k}")
+        elif isinstance(o, list):
+            for v in o:
+                yield from walk(v, where)
+        elif isinstance(o, str) and pattern.search(o):
+            yield where
+
+    bad = sorted(set(walk(data["findings"] + data["new"], "")))
+    assert not bad, f"gendered pronouns in: {bad}"
+
+
+_RT_SPEC = importlib.util.spec_from_file_location(
+    "review_text", Path(__file__).resolve().parents[2] / "scripts" / "review_text.py"
+)
+rt = importlib.util.module_from_spec(_RT_SPEC)
+_RT_SPEC.loader.exec_module(rt)
+
+
+def test_review_text_becomes_markdown_without_losing_a_character():
+    src = (
+        "Right: the check is unconditional (arch_sub.c:396). Wrong: (1) it frees termtab twice: 'sub 2 0 99 cmplt 4' "
+        "-> 'AddressSanitizer: double-free'. Incomplete: (2) size 2*0-1 < 0 for bin_<tree>/x."
+    )
+    md = rt.to_markdown(src)
+    assert md.startswith("**Right**\n\n") and "\n\n**Wrong**\n\n1. " in md and "\n\n**Incomplete**\n\n2. " in md
+    assert "`arch_sub.c:396`" in md and "`sub 2 0 99 cmplt 4` → `AddressSanitizer: double-free`" in md
+    alnum = lambda s: "".join(c for c in s if c.isalnum())  # noqa: E731
+    assert alnum(md) == alnum(src)
+
+
+def test_review_render_escapes_raw_html_and_keeps_list_numbers():
+    html = rt.render("**Wrong**\n\n1. a\n\n**Incomplete**\n\n2. b <script>x</script> bin_<tree>\n3. c")
+    assert "<script>" not in html and "&lt;script&gt;" in html and "&lt;tree&gt;" in html
+    assert '<ol start="2">' in html and 'class="fr-l fr-wrong"' in html and "1 wrong, 2 incomplete" in html
+
+
+def test_committed_fix_reviews_are_markdown_that_renders_to_the_same_words():
+    import html as htmllib
+    import re
+
+    data = _committed_718()
+    n = 0
+    for f in data["findings"] + data["new"]:
+        u = f.get("upstream_fix_review") or {}
+        for k in ("details", "compared_with_ours"):
+            md = u.get(k)
+            if not md:
+                continue
+            n += 1
+            shown = htmllib.unescape(re.sub(r"<[^>]+>", "", rt._converter().convert(md)))
+            alnum = lambda s: "".join(c for c in s if c.isalnum())  # noqa: E731
+            assert alnum(shown) == alnum(re.sub(r"(?m)^\s*\d+\. ", "", md)), (f.get("id") or f.get("local_id"), k)
+    assert n > 100
+
+
+def test_what_we_ran_is_markdown_that_renders_to_the_same_words_and_keeps_existing_code_spans():
+    import html as htmllib
+    import re
+
+    src = "repro/run.sh TREE:\n  pristine 7.0.18 ASan: `gra01 64 0` -> 'ret=0'; hangs\n  series: ok"
+    md = rt.run_to_markdown(src)
+    assert "- **pristine 7.0.18 ASan:** `gra01 64 0` → `ret=0`; hangs" in md and "- **series:** ok" in md
+    assert "\\`" not in md, "backticks the author already wrote are code, not text"
+    data = _committed_718()
+    n = 0
+    for f in data["findings"] + data["new"]:
+        md = f.get("ran")
+        if not md:
+            continue
+        n += 1
+        shown = htmllib.unescape(re.sub(r"<[^>]+>", "", rt._converter().convert(md)))
+        alnum = lambda s: "".join(c for c in s if c.isalnum())  # noqa: E731
+        assert alnum(shown) == alnum(re.sub(r"(?m)^\s*(-|\d+\.) ", "", md)), f.get("id") or f.get("local_id")
+    assert n > 300

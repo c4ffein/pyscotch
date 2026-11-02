@@ -34,12 +34,13 @@ from . import _store
 
 # ---------------------------------------------------------------------------
 # Known upstream releases (GitLab archive tarballs). Checksums recorded
-# 2026-07-15 (7.0.13: 2026-08-08; 7.0.14-7.0.16: 2026-10-08; 7.0.17: 2026-10-12); override with
+# 2026-07-15 (7.0.13: 2026-08-08; 7.0.14-7.0.16: 2026-10-08; 7.0.17: 2026-10-12; 7.0.18: 2026-11-02); override with
 # --sha256 for other versions/patches or if GitLab regenerates an archive.
 # --url overrides the source entirely.
 # ---------------------------------------------------------------------------
 _GITLAB = "https://gitlab.inria.fr/scotch/scotch/-/archive/v{v}/scotch-v{v}.tar.gz"
 _KNOWN_VERSIONS = {
+    "7.0.18": "2cbdcf6da5a08ca31437d7c967b243b3c96d621409ecb710768de2aa2e09802d",
     "7.0.17": "d8bc97540e83520f5218ebc6ed44ee370e0faa1e9c68d5e3c4cd8db0c683d48b",
     "7.0.16": "76557a986c2bbcc08a122e21113f77266e08b584bc2d2d3a0dede39572d1af78",
     "7.0.15": "5f8b558caa30eb5455fd896b763ad911822281c402e76b4afcd17c64eebc2898",
@@ -73,6 +74,13 @@ def _version_key(version: str):
 # stays green while a skipped release is upstream's newest tag. Retire an
 # entry when the next upstream release passes `make test-reproducibility`.
 _SKIPPED_VERSIONS = {
+    "7.0.18": (
+        "multi-threaded bgraphBipartGg() is still nondeterministic under "
+        "SCOTCH_DETERMINISTIC=1 (bgraph_bipart_gg.c is unchanged since "
+        "7.0.17: same seeding race, same missing deterministic guard); fails "
+        "`make test-reproducibility` on the pristine build "
+        "(QUESTIONS_FOR_SCOTCH_TEAM.md 2026-10-08, 7.0.18 status)"
+    ),
     "7.0.17": (
         "multi-threaded bgraphBipartGg() is still nondeterministic under "
         "SCOTCH_DETERMINISTIC=1 (the 7.0.16 seeding race and the missing "
@@ -171,6 +179,18 @@ _PATCH_VERIFY = {
 # retired the day upstream ships the fix. Wheels and the repo's own default
 # builds stay pristine upstream behavior.
 _BEHAVIORAL_PATCHES = {
+    "7.0.18": [
+        (
+            "scotch-7.0.18-bgraph-bipart-gg-determinism.patch",
+            "restore reproducibility in the multi-threaded bgraphBipartGg() "
+            "(7.0.16 regression, upstream commit 7a934a8, still present in "
+            "7.0.18: worker PRNGs seeded from the shared generator mid-draw; "
+            "SCOTCH_DETERMINISTIC ignored). Same patch as for 7.0.17: "
+            "bgraph_bipart_gg.c is unchanged. See QUESTIONS_FOR_SCOTCH_TEAM.md "
+            "2026-10-08.",
+            True,
+        ),
+    ],
     "7.0.17": [
         (
             "scotch-7.0.17-bgraph-bipart-gg-determinism.patch",

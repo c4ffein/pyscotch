@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Tracker: "Upstream's fixes" view for 7.0.18.** One page per upstream commit between 7.0.17 and 7.0.18 (72 fix
+  commits, 65 judged against our findings): what it was meant to fix, why it falls short when it does (8 are rated
+  *wrong*, 43 findings *incomplete*), what we had proposed against 7.0.17 (and whether it still applies), and what the
+  series adds on top. `scripts/gen_upstream_fixes.py` builds `upstream/reports/<version>/upstream_fixes.json` from a
+  Scotch clone, including for each series patch whether it applies to pristine Scotch on its own (195 of 248 do) or
+  which earlier patches it needs.
+- **Fix reviews and "what we ran" are Markdown.** `upstream_fix_review.details`, `compared_with_ours` and `ran` are Markdown strings
+  (bold label paragraphs, numbered lists, code spans), converted once from the agents' plain text with
+  `scripts/review_text.py` (letters and digits unchanged, checked on all 539 texts); the Tracker renders them with raw
+  HTML escaped. Write new ones as Markdown.
+- **Independent re-check of the 7.0.18 report.** Every finding now carries an `independent_review` verdict (confirmed /
+  overstated / wrong / unverified / not-reviewed) with how it was checked (ran, source-read, not-checked); 38 of them
+  corrected a severity or status. The review also produced 16 follow-up patches (series 233-248, 195/195 ctest on
+  the result, plain `git am` verified) and 6 new findings: the Ninja generator cannot build Scotch 7.0.18 because
+  635741dd made the header generators depend on the headers they generate (PS3-G29-2, with a fix and a reproducer),
+  `SCOTCH_graphMapFixed` hangs on many out-of-range terminals, and others.
+- **Scotch 7.0.18 catalogued but SKIPPED, with the behavioral patch carried
+  over.** 7.0.18 compiles pristine (sha256 pinned) but fails the
+  reproducibility gate like 7.0.16 and 7.0.17: `bgraph_bipart_gg.c` did not
+  change, so the worker-PRNG seeding race and the missing
+  `SCOTCH_DETERMINISTIC` guard are still there (5 distinct partitions over
+  12 fresh processes with the `h` strategy at 4 threads). It is recorded in
+  `_SKIPPED_VERSIONS`, the shipped pin stays on 7.0.15, and
+  `scotch-7.0.18-bgraph-bipart-gg-determinism.patch` (identical to the 7.0.17
+  one) is offered as a confirmed-only behavioral patch when building 7.0.18
+  explicitly; with it the gate passes (3 x 30 runs). No public C function
+  was added or removed since 7.0.15.
+
 ## [7.0.7] - 2026-10-14
 
 ### Added

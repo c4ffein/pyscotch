@@ -2,6 +2,7 @@
 """Per-Scotch-version status report for the Scotch maintainers (HTML + PDF + email draft).
 
     gen_upstream_report.py ingest      --version 7.0.17 --from DIR --to DATA_DIR
+    gen_upstream_report.py carry       --version 7.0.18 --from upstream/reports/7.0.17 --to DATA_DIR
     gen_upstream_report.py merge-audit --from WORKROOT --to DATA_DIR [--check-apply SCOTCH_GIT] [--order FILE]
                                        [--repro-root upstream/repro]
     gen_upstream_report.py build       --data DATA_DIR [--pdf] [--internal]
@@ -180,6 +181,31 @@ def ingest(version, src, dest):
 RAN_METHODS = ("ran", "partly-run", "reproduced", "both")  # old (first pass) and new (audit) vocabularies
 
 
+def carry(version, prev, dest):
+    """Start DATA_DIR for a new Scotch version from the previous version's merged data: every finding keeps its
+    history, and the next merge-audit adds this version's column. Per-version files (series, patches, groups) are
+    not carried: the new audit writes its own."""
+    prev, dest = Path(prev), Path(dest)
+    data = json.load(open(prev / "findings.json"))
+    old = data["scotch_version"]
+    if _version_order(version) <= _version_order(old):
+        raise SystemExit(f"carry: {version} is not newer than {old}")
+    dest.mkdir(parents=True, exist_ok=True)
+    out = {"scotch_version": version, "findings": data["findings"], "new": data["new"]}
+    for f in out["findings"] + out["new"]:
+        f.setdefault("history", {old: f.get("status", "")})
+    json.dump(out, open(dest / "findings.json", "w"), indent=1, ensure_ascii=False)
+    meta = json.load(open(prev / "meta.json")) if (prev / "meta.json").exists() else {}
+    meta["previous"] = {"version": old, "commit": ""}  # fill in: the commit the previous report was based on
+    meta["highlights"] = []
+    json.dump(meta, open(dest / "meta.json", "w"), indent=1, ensure_ascii=False)
+    print(f"{len(out['findings'])} findings, {len(out['new'])} further defects carried from {old} -> {dest}")
+
+
+def _version_order(v):
+    return tuple(int(p) for p in re.findall(r"\d+", v))
+
+
 def is_run(method):
     return method in RAN_METHODS
 
@@ -189,6 +215,8 @@ def _rel_copy(path, data_dir, sub, group):
     src = Path(path)
     if not src.is_file():
         return None
+    if src.parent.name == sub and src.parent.parent.name.startswith("G"):  # another group's patch stays in its folder
+        group = src.parent.parent.name
     dest = data_dir / sub / group / src.name
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(src.read_bytes())
@@ -209,6 +237,16 @@ def _patch_subject(path):
     return ""
 
 
+def _location(entry, default=""):
+    """An audit's location key names its Scotch version (location_7_0_18, ...); take the newest one."""
+    keys = sorted((k for k in entry if k.startswith("location_") and entry[k]), key=_location_key)
+    return entry[keys[-1]] if keys else default
+
+
+def _location_key(key):
+    return tuple(int(p) if p.isdigit() else 0 for p in key[len("location_") :].split("_"))
+
+
 def _audited(f, a, data_dir, group):
     """Overlay one audit entry `a` onto the ingested finding `f` (in place)."""
     if "first_pass" not in f:  # keep the first pass's own claims when merge-audit is re-run on overlaid data
@@ -226,7 +264,8 @@ def _audited(f, a, data_dir, group):
     f["ran"] = a.get("ran", "")
     f["read_only"] = a.get("read_only", "")
     f["why_not_run"] = a.get("why_not_run", "")
-    f["location"] = a.get("location_7_0_17") or f.get("location", "")
+    f["location"] = _location(a, f.get("location", ""))
+    f["upstream_fix_review"] = a.get("upstream_fix_review") or {}
     f["evidence"] = a.get("evidence", "")
     f["upstream_change"] = a.get("upstream_change", "")
     f["review_accuracy"] = a.get("review_accuracy", "")
@@ -301,7 +340,8 @@ def _absorb(owner, other, group):
 
 def export_group(src, dest, group, repro_root=None):
     """Copy a group's summary and raw audit into DATA_DIR/groups/<group>/, and its source-level reproducer kit
-    (sources, inputs, logs; no binaries or core dumps) into REPRO_ROOT/<group>/, which lives outside any version."""
+    (sources, inputs, logs; no binaries or core dumps) into REPRO_ROOT/<group>/, which lives outside any version
+    and is updated in place (files the work dir does not have are kept)."""
     import shutil
 
     gd = dest / "groups" / group
@@ -313,7 +353,7 @@ def export_group(src, dest, group, repro_root=None):
     if repro_root is None or not rep.is_dir():
         return
     out = Path(repro_root) / group
-    shutil.rmtree(out, ignore_errors=True)
+    # Updated in place: a later version's audit adapts some kits, the others stay as the earlier audit left them.
     for f in rep.rglob("*"):
         if f.is_file() and REPRO_KEEP.search(f.name) and f.stat().st_size < 2_000_000:
             t = out / f.relative_to(rep)
@@ -360,6 +400,8 @@ def merge_audit(src, dest, check_apply=None, order_file=None, repro_root=None):
                 n["group"] = group
                 n["status"] = canon_status(n.get("status", "still-present"))
                 n["related_review_ids"] = n.get("related_ids", n.get("related_review_ids", []))
+                n["location"] = _location(n, n.get("location", ""))
+                n.setdefault("history", {ver: n["status"]})
                 opts = []
                 for o in n.get("fix_options", []):
                     o = dict(o)
@@ -695,6 +737,10 @@ def main():
     m.add_argument(
         "--repro-root", metavar="DIR", help="where the version-independent reproducer kits go (upstream/repro)"
     )
+    c = sub.add_parser("carry", help="start a new version's DATA_DIR from the previous version's merged data")
+    c.add_argument("--version", required=True)
+    c.add_argument("--from", dest="src", required=True, help="previous version's DATA_DIR")
+    c.add_argument("--to", dest="dest", required=True)
     b = sub.add_parser("build")
     b.add_argument("--data", required=True)
     b.add_argument("--pdf", action="store_true")
@@ -705,6 +751,8 @@ def main():
     args = ap.parse_args()
     if args.cmd == "ingest":
         ingest(args.version, args.src, args.dest)
+    elif args.cmd == "carry":
+        carry(args.version, args.src, args.dest)
     elif args.cmd == "merge-audit":
         merge_audit(args.src, args.dest, args.check_apply, args.order, args.repro_root)
     else:
