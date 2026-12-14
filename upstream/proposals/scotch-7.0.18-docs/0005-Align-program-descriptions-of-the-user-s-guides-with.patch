@@ -1,0 +1,274 @@
+From b0d17729a40b92a310362646f502e6cc387c9943 Mon Sep 17 00:00:00 2001
+From: c4ffein <c4ffein@gmail.com>
+Date: Thu, 10 Dec 2026 19:39:28 +0000
+Subject: [PATCH 5/5] Align program descriptions of the user's guides with
+ implemented options
+
+Counterpart, for the "Programs" sections of the Scotch and PT-Scotch
+user's guides, of the update of the man pages: document options which
+are implemented in src/scotch but were absent from the guides, and
+remove one which is not implemented.
+
+Scotch user's guide:
+- gmap/gpart: add -f, -ro, -rr and -rv; list the options with which
+  -o is incompatible (as enforced in gmap.c);
+- gmk_msh: add -d (dual graph);
+- gmtst: add -o;
+- gout: add the "p" geometry parameter;
+- mmk_*: -g is also implemented by mmk_m3;
+- mord: remove -t, which is not parsed by mord.c (the option is also
+  still listed in the usage string of the program).
+
+PT-Scotch user's guide:
+- dgmap/dgpart: add -C and -q; the number of parts of dgpart is
+  optional, as already written in the dgpart subsection;
+- dgord: add -b and -C;
+- gscat: add its synopsis, as it requires the number of parts as its
+  first parameter; -c and -r are only available for dgscat.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ doc/src/ptscotch/p_p.tex | 66 ++++++++++++++++++++++++++++++++++++----
+ doc/src/scotch/s_p.tex   | 54 +++++++++++++++++++++-----------
+ 2 files changed, 97 insertions(+), 23 deletions(-)
+
+diff --git a/doc/src/ptscotch/p_p.tex b/doc/src/ptscotch/p_p.tex
+index 03b4133d..09bde856 100644
+--- a/doc/src/ptscotch/p_p.tex
++++ b/doc/src/ptscotch/p_p.tex
+@@ -232,7 +232,7 @@ Print the program version and copyright.
+ \progsyn
+ {\tt dgmap} [{\it input\_graph\_file} [{\it input\_\lbt target\_\lbt file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]]] {\it options}\\
+ ~\\
+-{\tt dgpart} {\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]] {\it options}
++{\tt dgpart} [{\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]]] {\it options}
+ 
+ \progdes
+ 
+@@ -277,6 +277,26 @@ Set the maximum load imbalance ratio to \textit{rat}, which should
+ be a value comprised between $0$ and $1$. This option can be used in
+ conjunction with option \texttt{-c}, but is incompatible with option
+ \texttt{-m}.
++\iteme[{\tt -C}{\it flags}]
++Tune execution context options according to the given flags. Some of
++these flags are antagonistic, while others can be combined. Default
++values depend on compilation flags {\tt COMMON\_\lbt RANDOM\_\lbt
++FIXED\_\lbt SEED} and {\tt SCOTCH\_\lbt DETERMINISTIC}.
++\begin{itemize}
++\iteme[{\tt d}]
++Enforce a deterministic behavior across multiple runs, even in a
++multi-threaded context. Determinism may slow down execution for some
++multi-threaded algorithms, as determinism requires more
++synchronization across threads. Implies '{\tt f}'.
++\iteme[{\tt f}]
++Use a fixed random seed. Suffices to enforce determinism in a
++single-threaded context.
++\iteme[{\tt r}]
++Use a variable random seed for each run. Opposite of '{\tt f}'.
++\iteme[{\tt u}]
++Allow for non-deterministic behavior across multiple runs. May result in
++faster execution in a multi-threaded context. Opposite of '{\tt d}'.
++\end{itemize}
+ \iteme[{\tt -c}{\it flags}]
+ Tune the default mapping strategy according to the given preference
+ flags. Some of these flags are antagonistic, while others can be
+@@ -305,6 +325,14 @@ Apply parallel static mapping strategy {\it strat}. The format of parallel
+ mapping strategies is defined in section~\ref{sec-lib-format-strat-pmap}.
+ This option is incompatible with options \texttt{-b} and
+ \texttt{-c}.
++\iteme[{\tt -q}] (for {\tt dgpart})
++\iteme[{\tt -q}{\it pwght}] (for {\tt dgmap})
++Perform clustering instead of partitioning or mapping. Clustering is
++achieved by means of a specific strategy string that performs
++recursive bipartitioning until the size of the parts is smaller than
++some threshold value. For {\tt dgpart}, this value replaces the desired
++number of parts as the first argument passed to the program. For
++{\tt dgmap}, the threshold must be given just after the {\tt -q} option.
+ \iteme[{\tt -r}{\it num}]
+ Set the number of the root process which will be used for centralized
+ file accesses. Set to $0$ by default.
+@@ -379,6 +407,28 @@ Since the program is devoted to experimental studies, it has many
+ optional parameters, used to test various execution modes. Values
+ set by default will give best results in most cases.
+ \begin{itemize}
++\iteme[{\tt -b}]
++Output block ordering data instead of plain ordering data.
++\iteme[{\tt -C}{\it flags}]
++Tune execution context options according to the given flags. Some of
++these flags are antagonistic, while others can be combined. Default
++values depend on compilation flags {\tt COMMON\_\lbt RANDOM\_\lbt
++FIXED\_\lbt SEED} and {\tt SCOTCH\_\lbt DETERMINISTIC}.
++\begin{itemize}
++\iteme[{\tt d}]
++Enforce a deterministic behavior across multiple runs, even in a
++multi-threaded context. Determinism may slow down execution for some
++multi-threaded algorithms, as determinism requires more
++synchronization across threads. Implies '{\tt f}'.
++\iteme[{\tt f}]
++Use a fixed random seed. Suffices to enforce determinism in a
++single-threaded context.
++\iteme[{\tt r}]
++Use a variable random seed for each run. Opposite of '{\tt f}'.
++\iteme[{\tt u}]
++Allow for non-deterministic behavior across multiple runs. May result in
++faster execution in a multi-threaded context. Opposite of '{\tt d}'.
++\end{itemize}
+ \iteme[{\tt -c}{\it flags}]
+ Tune the default ordering strategy according to the given preference
+ flags. Some of these flags are antagonistic, while others can be
+@@ -476,7 +526,9 @@ available options.
+ 
+ \begin{itemize}
+ \progsyn
+-{\tt dgscat} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}
++{\tt dgscat} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}\\
++~\\
++{\tt gscat} {\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}
+ 
+ \progdes
+ 
+@@ -492,21 +544,23 @@ Section~\ref{sec-prog-filename}.
+ {\tt dgscat} has a sequential counterpart, called {\tt gscat}. The
+ latter operates by processing the source graph file on the fly, and
+ does not perform any consistency checking on the output it produces.
++Since it is not run in a parallel environment, the number of graph
++fragment files to create must be provided as its first parameter.
+ 
+ \progopt\\[-1em]
+ \begin{itemize}
+ \iteme[{\tt -c}]
+-Check the consistency of the distributed graph at the end of the
+-graph loading phase.
++For {\tt dgscat} only. Check the consistency of the distributed graph
++at the end of the graph loading phase.
+ \iteme[{\tt -h}]
+ Display the program synopsis.
+ \iteme[{\tt -i}{\it nbr}]
+-For gscat only. Create an imbalanced distributed graph, in which the
++For {\tt gscat} only. Create an imbalanced distributed graph, in which the
+ distributed graph files for all processes will receive \textit{nbr}
+ vertices of the graph, save for the file for the last process, which
+ will receive all the remaining vertices.
+ \iteme[{\tt -r}{\it num}]
+-Set the number of the root process which will be used for centralized
++For {\tt dgscat} only. Set the number of the root process which will be used for centralized
+ file accesses. Set to $0$ by default.
+ \iteme[{\tt -V}]
+ Print the program version and copyright.
+diff --git a/doc/src/scotch/s_p.tex b/doc/src/scotch/s_p.tex
+index eff8e19f..80fd0eaf 100644
+--- a/doc/src/scotch/s_p.tex
++++ b/doc/src/scotch/s_p.tex
+@@ -551,6 +551,12 @@ This option can be used in conjunction with option \texttt{-b}, but is
+ incompatible with option \texttt{-m}.
+ The resulting strategy string can be displayed by means
+ of the \texttt{-vs} option.
++\iteme[\texttt{-f}{\it input\_fixed\_vertex\_file}]
++Read from {\it input\_fixed\_vertex\_file\/} the list of fixed
++vertices. This file has the structure of a mapping file: it associates
++with every fixed vertex the index of the part, or of the terminal
++domain, to which it is assigned. This option is incompatible with
++option \texttt{-o}.
+ \iteme[\texttt{-h}]
+ Display the program synopsis.
+ \iteme[\texttt{-m}{\it strat\/}]
+@@ -566,7 +572,8 @@ This option is incompatible with options \texttt{-b} and
+ Compute vertex-based partitions rather than static mappings or
+ edge-based partitions. This option is only valid for \texttt{gpart}, or
+ when \texttt{gmap} is called with a target architecture which is an
+-unweighted complete graph.
++unweighted complete graph. It is incompatible with options
++\texttt{-f}, \texttt{-q} and \texttt{-ro}.
+ \iteme[\texttt{-q}] (for \texttt{gpart})
+ \iteme[\texttt{-q}{\it pwght}] (for \texttt{gmap})
+ Perform clustering instead of partitioning or mapping. Clustering is
+@@ -575,6 +582,18 @@ recursive bipartitioning until the size of the parts is smaller than
+ some threshold value. For \texttt{gpart}, this value replaces the desired
+ number of parts as the first argument passed to the program. For
+ \texttt{gmap}, the threshold must be given just after the \texttt{-q} option.
++\iteme[\texttt{-ro}{\it input\_old\_mapping\_file}]
++Perform remapping (or repartitioning) rather than mapping, starting
++from the old mapping read from {\it input\_old\_mapping\_file}.
++This option is incompatible with option \texttt{-o}.
++\iteme[\texttt{-rr}{\it rat}]
++Set the edge migration ratio to \textit{rat}, which must be a
++strictly positive value. Set to $1$ by default. This option requires
++option \texttt{-ro}.
++\iteme[\texttt{-rv}{\it input\_migration\_cost\_file}]
++Read from {\it input\_migration\_cost\_file\/} the migration costs of
++the vertices, in the form of a mapping file which associates a cost
++with every vertex. This option requires option \texttt{-ro}.
+ \iteme[\texttt{-s}{\it obj}]
+ Mask source edge and vertex weights. This option allows the user to
+ ``unweight'' weighted source graphs by removing weights from edges and
+@@ -695,10 +714,17 @@ is oriented downwards.
+ The \texttt{gmk\_msh} program builds a graph file from a mesh file. All
+ of the nodes of the mesh are turned into graph vertices, and edges
+ are created between all pairs of vertices that share an element (that
+-is, elements are turned into cliques).
++is, elements are turned into cliques). When option \texttt{-d} is set,
++the dual graph is built instead: all of the elements of the mesh are
++turned into graph vertices, and edges are created between all pairs of
++elements that share at least a given number of nodes.
+ 
+ \progopt
+ \begin{itemize}
++\iteme[\texttt{-d}{\it num}]
++Build a dual graph rather than a primal graph, in which two elements
++are linked whenever they have at least \textit{num} nodes in
++common. When \textit{num} is not provided, it is set to $1$.
+ \iteme[\texttt{-h}]
+ Display the program synopsis.
+ \iteme[\texttt{-V}]
+@@ -752,6 +778,11 @@ would yield on this new target architecture.
+ \begin{itemize}
+ \iteme[\texttt{-h}]
+ Display the program synopsis.
++\iteme[\texttt{-o}]
++Consider the mapping file as a vertex-based partition, such as the
++ones produced by option \texttt{-o} of \texttt{gpart}, and display
++statistics on partitions with overlap. This option is only valid when
++the target architecture is an unweighted complete graph.
+ \iteme[\texttt{-V}]
+ Print the program version and copyright.
+ \end{itemize}
+@@ -1005,6 +1036,9 @@ file argument count is correct. In this case, use the ``\texttt{-}''
+ parameter to take standard input as a dummy geometry input stream.  In
+ practice, the \texttt{-om} and \texttt{-gn} options always imply the
+ \texttt{-mn} option.
++\iteme[\texttt{p}]
++For tridimensional geometry only, permute the Y and Z dimensions of
++geometry data.
+ \iteme[\texttt{r}]
+ For bidimensional geometry only, rotate geometry data by $90$ degrees,
+ counter-clockwise.
+@@ -1238,8 +1272,7 @@ with $\mbox{{\it dimX\/}} \times \mbox{{\it dimY\/}} \times
+ \progopt
+ \begin{itemize}
+ \iteme[\texttt{-g}{\it output\_geometry\_file}]
+-Output mesh geometry to file {\it output\_geometry\_file}
+-(for \texttt{mmk\_m2} only).
++Output mesh geometry to file {\it output\_geometry\_file}.
+ As for all other file names, ``\texttt{-}''
+ may be used to indicate standard output.
+ \iteme[\texttt{-h}]
+@@ -1316,19 +1349,6 @@ and supervariable amalgamations that have been computed.
+ \iteme[{\texttt{-o}{\it strat}}]
+ Apply ordering strategy {\it strat}. The format of ordering
+ strategies is defined in section~\ref{sec-lib-format-strat-ord}.
+-\iteme[\texttt{-t}{\it output\_tree\_file}]
+-Write to {\it output\_tree\_file\/} the structure of the separator
+-tree. The data that is written resembles much the one of a mapping
+-file: after a first line that contains the number of lines to follow,
+-there are that many lines of mapping pairs, which associate an integer
+-number with every node vertex index. This integer number is the
+-number of the column block which is the parent of the column block to
+-which the node vertex belongs, or $-1$ if the column block to which the
+-node vertex belongs is a root of the separator tree (there can be
+-several roots, if the mesh is disconnected).
+-
+-Combined to the column block mapping data produced by option \texttt{-m},
+-the tree structure allows one to rebuild the separator tree.
+ \iteme[\texttt{-V}]
+ Print the program version and copyright.
+ \iteme[\texttt{-v}{\it verb}]

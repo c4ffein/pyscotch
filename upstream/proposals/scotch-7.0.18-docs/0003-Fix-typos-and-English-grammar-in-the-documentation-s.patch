@@ -1,0 +1,2471 @@
+From fec2ff8a2ea7cfb171aa26a00499baee2e6af557 Mon Sep 17 00:00:00 2001
+From: c4ffein <c4ffein@gmail.com>
+Date: Thu, 10 Dec 2026 19:38:05 +0000
+Subject: [PATCH 3/5] Fix typos and English grammar in the documentation
+ sources
+
+Proofreading pass over the LaTeX sources of the Scotch and PT-Scotch
+user's guides, of the maintainer's guide and of the hands-on guide.
+Only wording is concerned; no line is re-wrapped and no technical
+content is changed.
+
+- Spelling: "explicitely", "efficieny", "righmost", "less that",
+  "wihout", "taylored", "immediatly", "theads", "redundency", etc.,
+  and doubled words ("to to", "the the", "for for", "which which").
+- Grammar: subject-verb agreement, "a 8"/"a MPI", "childs",
+  "allow(s) to <verb>", "require to <verb>", "basing on", missing
+  articles ("with same ..."), "depending whether", "described in page".
+- French calques: "eventual(ly)" for "possible/possibly", "at the time
+  being", "on the opposite", "on the behalf of", "unity weights",
+  "in the tenths/hundredths" for the tens and hundreds digits of the
+  numeric flags, "compacity", "routage", "inconvenient", "else" for
+  "otherwise".
+- Punctuation: "~;" and "~:" (which typeset a space before the mark),
+  missing full stops, "\ie.," (which typesets a doubled period).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ doc/src/handson/h_c.tex  |  24 ++++-----
+ doc/src/handson/h_p.tex  |   8 +--
+ doc/src/handson/h_r.tex  |   4 +-
+ doc/src/handson/h_t.tex  |   4 +-
+ doc/src/maint/m.tex      |   2 +-
+ doc/src/maint/m_c.tex    |  54 +++++++++----------
+ doc/src/maint/m_d.tex    |  32 +++++------
+ doc/src/maint/m_f.tex    |   6 +--
+ doc/src/maint/m_m.tex    |  20 +++----
+ doc/src/maint/m_n.tex    |  20 +++----
+ doc/src/ptscotch/p_c.tex |   2 +-
+ doc/src/ptscotch/p_d.tex |   2 +-
+ doc/src/ptscotch/p_e.tex |   4 +-
+ doc/src/ptscotch/p_f.tex |   6 +--
+ doc/src/ptscotch/p_i.tex |  18 +++----
+ doc/src/ptscotch/p_l.tex |  84 ++++++++++++++---------------
+ doc/src/ptscotch/p_n.tex |  10 ++--
+ doc/src/ptscotch/p_p.tex |  14 ++---
+ doc/src/scotch/s_c.tex   |   6 +--
+ doc/src/scotch/s_d.tex   |   4 +-
+ doc/src/scotch/s_e.tex   |   6 +--
+ doc/src/scotch/s_f.tex   |  34 ++++++------
+ doc/src/scotch/s_i.tex   |  22 ++++----
+ doc/src/scotch/s_l.tex   | 112 +++++++++++++++++++--------------------
+ doc/src/scotch/s_n.tex   |   8 +--
+ doc/src/scotch/s_p.tex   |  38 ++++++-------
+ 26 files changed, 272 insertions(+), 272 deletions(-)
+
+diff --git a/doc/src/handson/h_c.tex b/doc/src/handson/h_c.tex
+index 36841b11..08b38bef 100644
+--- a/doc/src/handson/h_c.tex
++++ b/doc/src/handson/h_c.tex
+@@ -23,7 +23,7 @@ In order to compile \scotch, one needs:
+ \item
+   Flex and Bison, version at least~3.4;
+ \item
+-  a MPI implementation, for \ptscotch.
++  an MPI implementation, for \ptscotch.
+ \end{itemize}
+ 
+ \subsection{32 or 64 bits?}
+@@ -33,7 +33,7 @@ In order to compile \scotch, one needs:
+ implementations. It is possible to use both, but this requires a bit
+ of tweaking (using the \texttt{SCOTCH\_\lbt NAME\_\lbt SUFFIX} flag),
+ because two coexisting versions cannot expose simultaneously routines
+-with same names, all the more when they expect integer types of
++with the same names, all the more when they expect integer types of
+ different sizes. In most of the cases, however, only one version will
+ be linked against the user's program, which requires no specific
+ action.
+@@ -55,7 +55,7 @@ that is, \texttt{SCOTCH\_Num}s and \texttt{SCOTCH\_Idx}s.
+   (see, e.g., \texttt{SCOTCH\_\lbt memMax()}), or the indices in
+   memory of the cells of vertex and edge arrays, with respect to a
+   given reference (see, e.g., \texttt{scotchf\lbt graph\lbt data()}).
+-  Its witdh can be defined at compile time by way of the
++  Its width can be defined at compile time by way of the
+   \texttt{IDXSIZE32} or \texttt{IDXSIZE64} flags. By default, its
+   width is that of the \texttt{int} type.
+ \end{itemize}
+@@ -87,7 +87,7 @@ The fact that \texttt{SCOTCH\_\lbt Num}s are bigger than \texttt{int}s
+ may cause integer overflow issues in \ptscotch. Indeed, in the
+ prototypes of most communication routines of the MPI interface, counts
+ and array indices are declared as \texttt{int}s. Consequently, for big
+-graphs comprising more that $2$~billion vertices and/or edges, that
++graphs comprising more than $2$~billion vertices and/or edges, that
+ can only be represented with 64-bit \texttt{SCOTCH\_\lbt Num}s, it may
+ happen that message counts and displacement values go beyond the
+ $2$~billion boundary, inevitably resulting in a communication
+@@ -158,13 +158,13 @@ to rule out this issue.
+ 
+ When a \scotch\ routine encounters an error, it generates an error
+ message, by calling the \texttt{SCOTCH\_\lbt error\lbt Print()}
+-routine, and tries to returns an error value. By design, this routine
++routine, and tries to return an error value. By design, this routine
+ is not part of the standard \scotch\ libraries, to allow editors of
+ third-party software to funnel \scotch\ error messages to their own
+ error logging system, by providing their own implementation of
+ \texttt{SCOTCH\_\lbt error\lbt Print()}. \scotch\ users who do not
+ want to undertake this task have just to link their software with one
+-of the defaut error handling libraries that are part of the
++of the default error handling libraries that are part of the
+ \scotch\ distribution.
+ \begin{itemize}
+ \item
+@@ -194,7 +194,7 @@ you do not use MPI within your program.
+ 
+ \noi
+ \textbf{ADVICE}: Link with a \Verb+libptscotcherr*+ library when
+-using \ptscotch\ routines within a MPI program.
++using \ptscotch\ routines within an MPI program.
+ \end{minipage}}
+ \end{center}
+ 
+@@ -215,10 +215,10 @@ the Linux API for thread affinity management. Indeed, to enhance
+ memory locality and efficiency, it is better for each thread to be
+ assigned to a given processing element. While the API for this feature
+ is not normalized, the Linux API is quite standard. No other thread
+-affinity API is used in \scotch\ at the time being.
++affinity API is used in \scotch\ for the time being.
+ \item
+ \texttt{SCOTCH\_PTHREAD}: activate threads for the shared-memory
+-algorithms of \scotch\ and \ptscotch\ (which do not require to have
++algorithms of \scotch\ and \ptscotch\ (which do not require having
+ a thread-safe implementation of MPI);
+ \item
+ \texttt{SCOTCH\_PTHREAD\_MPI}: activate threads for the
+@@ -246,11 +246,11 @@ have different names. Please refer to the
+ file of your version of \scotch.
+ \\
+ 
+-Additionnally, environment variables may be set to dynamically
++Additionally, environment variables may be set to dynamically
+ change the behavior of the \libscotch\ and all the executables
+ that rely on it (including the \scotch\ standalone programs
+ themselves). These variables take precedence over the compilation
+-flags with same purpose.
++flags with the same purpose.
+ \begin{itemize}
+ \item
+ \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
+@@ -281,7 +281,7 @@ it.
+ 
+ \noi
+ \textbf{ADVICE}: Activate threads whenever possible, since they are
+-likely to speed-up computations.
++likely to speed up computations.
+ 
+ \noi
+ \textbf{ADVICE}: Activate the extension for thread affinity whenever
+diff --git a/doc/src/handson/h_p.tex b/doc/src/handson/h_p.tex
+index cd381b01..7376626e 100644
+--- a/doc/src/handson/h_p.tex
++++ b/doc/src/handson/h_p.tex
+@@ -104,12 +104,12 @@ object category. The deconstructor routine is needed to free the
+ internal memory associated with the object. When objects depend on
+ other objects, by way of references, the referenced object must not be
+ deconstructed before the referring object (\eg, a \texttt{SCOTCH\_\lbt
+-Graph} refrenced by a \texttt{SCOTCH\_\lbt Mapping}).
++Graph} referenced by a \texttt{SCOTCH\_\lbt Mapping}).
+ 
+ \subsection{Error handling}
+ 
+ For the \textsc{C}-language API of \scotch, errors are usually
+-reported by returning a non-zero \textit{int} value~; please check the
++reported by returning a non-zero \textit{int} value; please check the
+ user's manuals for more information. For the \textsc{FORTRAN}-language
+ API, errors are reported through a specific variable, of
+ \texttt{integer} type, which is passed as the last argument of
+@@ -200,7 +200,7 @@ derive from this non-consistent input. If no error is reported and
+ \textbf{ADVICE}: In the early stages of development of your program
+ and/or in debug mode, always call the relevant \scotch\ graph checking
+ routine (\texttt{SCOTCH\_\lbt graph\lbt Check()} or
+-\texttt{SCOTCH\_\lbt dgraph\lbt Check()} before launching partitioning
++\texttt{SCOTCH\_\lbt dgraph\lbt Check()}) before launching partitioning
+ tasks.
+ \end{minipage}}
+ \end{center}
+@@ -210,7 +210,7 @@ tasks.
+ The behavior of \scotch\ can be parametrized in many ways (threading,
+ strategy strings, etc.). However, routines have been designed for a
+ simplified use, for graph partitioning, static mapping, and sparse
+-mapping ordering.
++matrix ordering.
+ 
+ \subsubsection{Graph partitioning}
+ 
+diff --git a/doc/src/handson/h_r.tex b/doc/src/handson/h_r.tex
+index b9081674..256ff068 100644
+--- a/doc/src/handson/h_r.tex
++++ b/doc/src/handson/h_r.tex
+@@ -16,7 +16,7 @@ architecture management, partitioning and mapping, and sparse matrix
+ reordering.
+ 
+ Centralized-memory programs can be launched directly from the command
+-line, while distributed-memory program, based on MPI, have to be
++line, while distributed-memory programs, based on MPI, have to be
+ launched through a specific program like \texttt{mpiexec} or
+ \texttt{mpirun}, depending on the MPI implementations.
+ 
+@@ -30,7 +30,7 @@ run time by using the \texttt{SCOTCH\_\lbt PTHREAD\_\lbt NUMBER}
+ environment variable, which can override the \texttt{-DSCOTCH\_\lbt
+ PTHREAD\_\lbt NUMBER=x} definition provided at compile time. Setting
+ its value to \texttt{-1} lets the software use all the threads
+-available, while a positive value defines the maimum number of threads
++available, while a positive value defines the maximum number of threads
+ that can be used at run time, among all the available threads.
+ 
+ \begin{lstlisting}[style=language-b]
+diff --git a/doc/src/handson/h_t.tex b/doc/src/handson/h_t.tex
+index 0172e9fb..59534ec7 100644
+--- a/doc/src/handson/h_t.tex
++++ b/doc/src/handson/h_t.tex
+@@ -10,7 +10,7 @@
+ \section{Troubleshooting}
+ 
+ Although \scotch\ is a mature and extensively tested software, it is
+-still possible that remaining bugs may show off in specific cases, or
++still possible that remaining bugs may show up in specific cases, or
+ that specific configurations and graph topologies may induce an
+ exceptional behavior (poor partition quality, etc.).
+ 
+@@ -81,7 +81,7 @@ terms of graph size and/or number of nodes and threads.
+ \noi
+ \textbf{ADVICE}: Configure your execution environment so that
+ error messages are collected and displayed to the end user. For
+-\ptscotch, this may require to tweak your MPI execution environment so
++\ptscotch, this may require tweaking your MPI execution environment so
+ as to funnel error messages from remote nodes.
+ 
+ \noi
+diff --git a/doc/src/maint/m.tex b/doc/src/maint/m.tex
+index ea8a29e5..367955fb 100644
+--- a/doc/src/maint/m.tex
++++ b/doc/src/maint/m.tex
+@@ -158,7 +158,7 @@ library.
+ \input{m_n.tex}                                  % Naming conventions
+ \input{m_s.tex}                                  % Structure of the libScotch
+ \input{m_f.tex}                                  % File formats
+-\input{m_d.tex}                                  % Data stuctures explanation
++\input{m_d.tex}                                  % Data structures explanation
+ \input{m_c.tex}                                  % Code explanation
+ \input{m_m.tex}                                  % Procedures for update and release
+ 
+diff --git a/doc/src/maint/m_c.tex b/doc/src/maint/m_c.tex
+index 4d6ef275..de024871 100644
+--- a/doc/src/maint/m_c.tex
++++ b/doc/src/maint/m_c.tex
+@@ -33,7 +33,7 @@ domain, comprising all wanted graph vertices, is numbered as $1$, and
+ the bipartition of some domain of number $i$ yields two subdomains
+ numbered $2i$ and $(2i+1)$. These domain numbers, borne by the graph
+ vertices (as ``terminal'' domains, that is, domains of size $1$),
+-allows one to reconstruct the sequence of bipartitions applied to the
++allow one to reconstruct the sequence of bipartitions applied to the
+ initial graph, as shown in Figure~\ref{fig-file-targetdeco-zero},
+ page~\pageref{fig-file-targetdeco-zero}.
+ 
+@@ -66,7 +66,7 @@ The \texttt{archDecoArchBuild()} routine also takes a vertex list
+ created from a subset of vertices of the given graph. When this list
+ is present, an induced graph is created from the initial graph
+ \texttt{tgtgrafptr} in the initial job graph field. This has the
+-current inconvenient of depriving the graph bipartitioning algorithm
++current drawback of depriving the graph bipartitioning algorithm
+ of the locality information between disconnected subparts, and will be
+ changed in future versions.
+ 
+@@ -77,11 +77,11 @@ active bipartitioning \texttt{Bgraph} structure \texttt{actgrafdat},
+ which is completed by a call to \texttt{bgraph\lbt Init2()}. The graph
+ is then bipartitioned by calling \texttt{bgraph\lbt Bipart\lbt St()}.
+ If no partition is created (that is, all graph vertices are placed in
+-the same part), an error is raised, because else the bipartitioning
++the same part), an error is raised, because otherwise the bipartitioning
+ process would loop infinitely.
+ 
+ The result of each bipartitioning is accumulated in the
+-\texttt{mappdat} structure. the \texttt{parttax} of this
++\texttt{mappdat} structure. The \texttt{parttax} of this
+ \texttt{Mapping} yields, for each vertex of the initial graph, onto
+ which domain it is currently mapped. Once a bipartitioning has been
+ computed, vertices in the first part point to the same domain, which
+@@ -96,7 +96,7 @@ holds the complete mapping of the graph vertices (or just those
+ belonging to \texttt{tgtlisttab}): the \texttt{parttax} cells index
+ the cells of the \texttt{domntab} array, which contain the
+ ``\texttt{vcmplt}'' terminal domain numbers. Graph vertices that do
+-not belong to the vertex list keep their initial \texttt{partax} value
++not belong to the vertex list keep their initial \texttt{parttax} value
+ of \texttt{0}, thus pointing to invalid mapping data; however, this
+ information will never be used. When a vertex list is provided, an
+ induced graph is created, which possesses a \texttt{vnumtab}; this
+@@ -167,7 +167,7 @@ of the remote vertex is forged, in the \texttt{vsnddattab} array,
+ indexed by the current index \texttt{coarsndidx} extracted from the
+ neighbor process send index table \texttt{nsndidxtab}. Each request
+ comprises two numbers: the global fine number of the remote vertex for
+-which the coarse number is seeked, and the global number of the
++which the coarse number is sought, and the global number of the
+ coarse multinode vertex into which it will be merged.
+ 
+ Then, an all-to-all-v data exchange by communication takes place,
+@@ -181,7 +181,7 @@ of the receiving process is filled-in with the global multinode value
+ of the remotely mated vertex. Hence, at the end of this phase, all
+ processes have a fully valid local part of the \texttt{coargsttax}
+ array; no value should remain negative (as set by default). Also, the
+-\texttt{nrcvidxtab} array is filled, for each neighbor process, of the
++\texttt{nrcvidxtab} array is filled, for each neighbor process, with the
+ number of data it has sent. This number is preserved, as it will serve
+ to determine the number of adjacency data to be sent back to each
+ neighbor process.
+@@ -208,7 +208,7 @@ Then, adjacency send arrays are filled-in. This is done by performing
+ a loop on all processes, within which only neighbor processes are
+ actually considered, while index data in \texttt{esnddsptab} and
+ \texttt{esndcnttab} is set to $0$ for non-neighbor processes. For each
+-neighbor process, and for each vertex local which was remotely mated
++neighbor process, and for each local vertex which was remotely mated
+ by this neighbor process, the vertex degree is written in the
+ \texttt{esnddsptab} array, plus optionally its load, plus the edge
+ data for each of its neighbor vertices: the coarse number of its end,
+@@ -229,7 +229,7 @@ purpose of this folding operation is to preserve a minimum average
+ number of vertices per processing element, so that communication cost
+ is not dominated by message start-up time. In case of an odd number
+ of input processing elements, the first half of them is always bigger
+-that the second.
++than the second.
+ 
+ The \texttt{dgraph\lbt Fold\lbt Dup()} routine creates two folded
+ graphs: one for each half. Hence, each processing element hosting the
+@@ -284,7 +284,7 @@ that is, a process belonging to the receiving part yet is
+ overloaded so that it has to off-load some of its data to other
+ receivers.
+ 
+-The first phase of the algorithm set the data structures. Firstly, it
++The first phase of the algorithm sets the data structures. Firstly, it
+ computes compact graph data from the input graph, if needed, since the
+ routine expects the adjacency sub-arrays to be contiguous. Then,
+ \texttt{dgraph\lbt Fold\lbt Comm()} is called (see
+@@ -309,7 +309,7 @@ process, are:
+ \iteme[\texttt{fldedgeidxtab}]
+   Array of edge buffer start indices for edge data send/receive
+   operations. For pure senders and pure receivers, the first index
+-  value in this array is always be $0$. For receiver-senders, it is
++  value in this array is always $0$. For receiver-senders, it is
+   the number of edge arcs kept on the processing element. This array
+   is created locally by sender and receiver-sender processes; for pure
+   receivers, it is created from the data received in their
+@@ -335,7 +335,7 @@ process, are:
+   times the number of categories of requests, that is,
+   \texttt{DGRAPH\lbt FOLD\lbt TAGNBR}.
+   The first slot indices are used incrementally for communications
+-  that do not require to wait for further processing: all sends for
++  that do not require waiting for further processing: all sends for
+   senders and receiver-senders, and two kinds of data for pure
+   receivers: \texttt{vnum\lbt loctab} and \texttt{data\lbt loctab},
+   because these two are not needed to check the consistency of the
+@@ -362,7 +362,7 @@ which will subsequently be used for edge data reception.
+ For senders, the \texttt{requtab} array is filled incrementally, using
+ the \texttt{requnbr} index, with all their send requests. For pure
+ receivers, only the beginning of the \texttt{requtab} array will be
+-used incrementally, for data that does not require to wait before
++used incrementally, for data that does not require waiting before
+ further processing: \texttt{vnumloctab} and
+ \texttt{data\lbt loctab}. For all other kinds of data, requests are
+ placed in specific blocks of the \texttt{requtab} array, of size
+@@ -410,9 +410,9 @@ weighted graph representing a computation, where some vertices bear a
+ higher load than others, the user may want to balance the load of its
+ computations, even if it results in some processing elements having
+ less vertices than others, provided the sums of the loads of these
+-vertices are balanced across processing elements. On the opposite, the
++vertices are balanced across processing elements. In contrast, the
+ algorithms implemented in \scotch\ operate on the vertices themselves,
+-irrespective of the load values that is attached to them (save for
++irrespective of the load values that are attached to them (save for
+ taking them into account for computing balanced partitions). Hence,
+ what matters to \scotch\ is that the number of vertices is balanced
+ across processing elements. Whenever \scotch\ is provided with an
+@@ -429,7 +429,7 @@ receivers, that will take care of the vertices sent to them by
+ processing elements of the other half. However, when a processing
+ element in the first half is overloaded, it may behave as a
+ sender rather than a receiver, to dispose of its extra vertices and
+-send it to an underloaded peer.
++send them to an underloaded peer.
+ 
+ The essential data that is produced by the \texttt{dgraph\lbt Fold\lbt
+ Comm()} routine for the calling processing element is the following:
+@@ -476,8 +476,8 @@ Comm()} routine for the calling processing element is the following:
+   For receiver processes only, the number of elements in the dichotomy
+   array \texttt{vert\lbt adj\lbt tab};
+ \iteme[\texttt{vertadjtab}]
+-  A sorted array of global vertex indices. Each value represent the
+-  global start index of a graph chunk that will been exchanged (or
++  A sorted array of global vertex indices. Each value represents the
++  global start index of a graph chunk that will be exchanged (or
+   which will remain in place on a receiver processing element);
+ \iteme[\texttt{vertdlttab}]
+   The value which has to be added to the indices of the vertices in
+@@ -536,7 +536,7 @@ only a single receive communication. By interleaving a small
+ communication on each of the receivers involved, the latter will only
+ have to perform one more communication (\ie, two communications only),
+ and the interleaved small senders will be removed off the list,
+-reducing the probability that afterwards many small messages will sent
++reducing the probability that afterwards many small messages will be sent
+ to the same (possibly eventually underloaded) receiver.
+ \\
+ 
+@@ -569,7 +569,7 @@ vertex global index update arrays are the following:
+   vertices whose global indices are comprised between
+   \texttt{vertadjtab[i]} and \texttt{vertadjtab[i+1]}.
+ \iteme[\texttt{slotsndtab}]
+-  This array only has cells for receiver-slide slots, hence a size of
++  This array only has cells for receiver-side slots, hence a size of
+   $((\mbox{\texttt{commmax}} + 1) * \mbox{\texttt{procfldnbr}})$
+   items. During the second stage of the algorithm, it is filled so
+   that, for any non-empty communication slot \texttt{i} in
+@@ -631,7 +631,7 @@ the \texttt{meshGraphDual()} routine. An edge will be created between
+ two elements only if these elements have at least \texttt{noconbr}
+ nodes in common.
+ 
+-At the time being, the \texttt{Dmesh} data structure only stores the
++For the time being, the \texttt{Dmesh} data structure only stores the
+ adjacency from local element vertices to node vertices, using their
+ global, based, numbering. Consequently, building the
+ element-to-element connectivity operates in three phases:
+@@ -639,7 +639,7 @@ firstly, to redistribute element-to-node edge information so as to
+ build the node-to-element adjacency of each node; secondly, to provide
+ relevant node adjacencies to processes requiring them (possibly
+ duplicating the same adjacency on multiple processes); this will
+-allow, in a third phase, to build the element-to-element adjacency of
++allow one, in a third phase, to build the element-to-element adjacency of
+ each local element.
+ 
+ \subsubsection{Determining the node vertex range}
+@@ -651,7 +651,7 @@ maximum global node index \texttt{vnodglbmax} is obtained. If the node
+ global indices are all used, then the global number of vertex nodes,
+ \texttt{vnodglbnbr}, is equal to $\mbox{\texttt{vnodglbmax}} -
+ \mbox{\texttt{baseval}} + 1$, as valid node vertex global indices
+-range from \texttt{baseval} to \texttt{vnodglbmax}, included.
++range from \texttt{baseval} to \texttt{vnodglbmax}, inclusive.
+ 
+ In debug mode, the local minimum global node index \texttt{vnodlocmin} is
+ also computed, and all-reduced-min into \texttt{vnodglbmin}, which
+@@ -691,7 +691,7 @@ based array''), of size $(2 * \texttt{eelm\lbt loc\lbt nbr})$ since
+ each of the local element-to-node edges has to be chained to (only)
+ one list, to be sent to the relevant process, and each chaining will
+ require two data: the global element number (which could not be
+-retrieved in $O(1)$ time else), and the edge index of the next edge in
++retrieved in $O(1)$ time otherwise), and the edge index of the next edge in
+ the chaining (which will be the sentinel value \texttt{-1} at the end
+ of the list).
+ 
+@@ -702,7 +702,7 @@ will be used to count the number of edges to send to each process.
+ 
+ Then, the adjacencies of all local element vertices are traversed. For
+ each element-to-node edge of index $e$, the index $p$ of the process
+-which will holds the node vertex is computed in $O(1)$ time, using the
++which will hold the node vertex is computed in $O(1)$ time, using the
+ \texttt{dmesh\lbo Dgraph\lbt Dual\lbt Proc\lbo Num\,()} routine.
+ The edge data is then chained at the head of the linked list for this
+ process: $\texttt{prfr\lbt loc\lbt tab[}p\texttt{]}$ stores the index
+@@ -740,7 +740,7 @@ Then, the received edge array is traversed, to count in
+ vertex. Once this counting is done, the
+ \texttt{vnod\lbt loc\lbt tax} is turned into a displacement array,
+ which will be used to place node-to-element edges at their proper
+-place in \texttt{enod\lbt loc\lbt tax}. After this, the the received
++place in \texttt{enod\lbt loc\lbt tax}. After this, the received
+ edge array is traversed again to record the node-to-element edges in
+ \texttt{enod\lbt loc\lbt tax}, and the contents of
+ \texttt{vnod\lbt loc\lbt tax} are restored.
+@@ -936,7 +936,7 @@ $(\mathtt{proc\lbt loc\lbt num} + r) \% \mathtt{proc\lbt glb\lbt nbr}$.
+ This message contains all the permutation pairs that the sender
+ process holds and which are in the range managed by the receiver
+ process in its \texttt{flag\lbt loc\lbt tab} array. Message contents
+-are in fact sub-arrays of the senders local
++are in fact sub-arrays of the sender's local
+ \texttt{sort\lbt snd\lbt tab} arrays, the lower and upper bounds of
+ which are computed by dichotomy, thanks to the arrays being
+ sorted.
+diff --git a/doc/src/maint/m_d.tex b/doc/src/maint/m_d.tex
+index 3f42b371..81e26dac 100644
+--- a/doc/src/maint/m_d.tex
++++ b/doc/src/maint/m_d.tex
+@@ -59,7 +59,7 @@ meanders of the \texttt{Dorder} data type and its ancillary data
+ types. The main difference between the two is that, since graphs are
+ distributed across multiple processing elements, column block
+ information has to be duplicated on all the processing elements
+-which contain a piece of a given graph. In order to reconciliate this
++which contain a piece of a given graph. In order to reconcile this
+ information, to provide a centralized block column ordering, all
+ distributed column block tree node structures are identified by a
+ \texttt{Dorder\lbt Index} data structure.
+@@ -72,7 +72,7 @@ happens, a purely sequential graph ordering process can take place on
+ each of them. This leads to the creation of a leaf
+ \texttt{Dorder\lbt Cblk} node, into which the resulting
+ locally-computed, centralized column block sub-tree is compacted as an
+-array of \texttt{Dorder\lbt Node} data structures. From the above, at
++array of \texttt{Dorder\lbt Node} data structures. From the above, for
+ the time being, the distributed column block tree structure contains
+ either nested dissection nodes, of type \texttt{DORDER\lbt CBLK\lbt NEDI},
+ leaf nodes, of type \texttt{DORDER\lbt CBLK\lbt LEAF}, or disconnected
+@@ -227,7 +227,7 @@ smallest rank among the involved processing elements within the
+ communicator used to manage the distributed ordering, and an index
+ incrementally generated on this processing element. Unlike for the
+ \texttt{Order} data type, there are no pointers from a tree node to
+-its child nodes; on the opposite, the \texttt{Dorder\lbt Cblk} node
++its child nodes; in contrast, the \texttt{Dorder\lbt Cblk} node
+ contains a \texttt{Dorder\lbt Index} referring to its father node. The
+ only information a tree node will hold about its children is their
+ number.
+@@ -242,7 +242,7 @@ The fields of the \texttt{DorderCblk} data type are the following:
+   Pointer to the distributed ordering to which the given distributed
+   column block tree node belongs.
+ \iteme[\texttt{typeval}]
+-  Type of tree node; at the time being, it is either
++  Type of tree node; for the time being, it is either
+   \texttt{DORDER\lbt CBLK\lbt NEDI} for a nested dissection node,
+   \texttt{DORDER\lbt CBLK\lbt LEAF} for a leaf node, or
+   \texttt{DORDER\lbt CBLK\lbt DICO} for disconnected components.
+@@ -519,7 +519,7 @@ Consequently, it contains a \texttt{Graph}, defined as field
+ \texttt{s}, and a reference to an \texttt{Arch}, through the field
+ \texttt{m.archptr}, as well as two \texttt{Mapping} structures: one
+ for the current mapping to compute, and one to store the old mapping
+-from which to remap. Additional information comprise data to model the
++from which to remap. Additional information comprises data to model the
+ cost of remapping, and data associated with the state and cost of the
+ current mapping: list of frontier vertices, load of each partition
+ domain, plus the execution context for multi-threading execution.
+@@ -531,7 +531,7 @@ accessed by reference because it is constant data which can be shared
+ by many \texttt{Kgraph}s. For the sake of consistency, the
+ \texttt{grafptr} fields of each mapping \texttt{m} and \texttt{r.m}
+ must point to \texttt{\&s}, while their two \texttt{archptr} fields
+-must point to the same target architecture. This redundency is the
++must point to the same target architecture. This redundancy is the
+ price to pay for lighter memory management.
+ 
+ \subsubsection{Mappings}
+@@ -590,7 +590,7 @@ vertices are assigned to terminal target domains, \ie, individual
+ vertices of the target architecture, or \textit{partial} if at least
+ one of the source graph vertices is assigned to a target domain that
+ comprises more than one vertex. In the course of the graph mapping
+-process, the destination of source vertices are progressively refined,
++process, the destinations of source vertices are progressively refined,
+ from an initial target domain that usually describes the whole of the
+ target architecture, to terminal domains.
+ 
+@@ -634,11 +634,11 @@ There is no obligation for the \texttt{domntab} array to contain only
+ one instance of some target domain. On the contrary, as described
+ above, the same domain may appear at least twice: once for fixed
+ vertices, and once for non-fixed vertices on which mapping algorithms
+-are applied. However, for efficiency reasons (\eg, avoiding to compute
++are applied. However, for efficiency reasons (\eg, avoiding the computation of
+ vertex distances that are equal to zero), it is preferable that
+ duplicate domains are avoided in the \texttt{domntab} array. This is
+ the case by nature with recursive bipartitioning, as the domains
+-associated with branches of the biparitioning tree are all distinct.
++associated with branches of the bipartitioning tree are all distinct.
+ 
+ Making the distinction between fixed and non-fixed vertices, which is
+ relevant to mapping algorithms, is not in the scope of the
+@@ -649,7 +649,7 @@ present in the mapping itself (it may be found, \eg, in the
+ However, for handling fixed vertices in an efficient way, the
+ semantics of the \texttt{Mapping} data structure is that all domains
+ that are associated with fixed vertices must be placed first in the
+-\texttt{domntab} array. The purpose of this separation is because,
++\texttt{domntab} array. The purpose of this separation is that,
+ when the imbalance of a mapping is computed, the loads of non-fixed
+ vertices that belong to some (partial) domain and of fixed vertices
+ that belong to domains that are subdomains of this domain have to be
+@@ -713,7 +713,7 @@ The main fields of the \texttt{Mapping} data structure are the following:
+ \iteme[\texttt{domnmax}]
+   Size of the \texttt{domntab} array.
+ \iteme[\texttt{mutedat}]
+-  When multi-threading is activated, allows to create critical
++  When multi-threading is activated, allows one to create critical
+   sections to update the mapping data in a thread-safe manner.
+ \end{itemize}
+ 
+@@ -725,7 +725,7 @@ fill-minimizing block orderings of adjacency matrices represented as
+ graphs. A block ordering, contained in the \texttt{Order} data
+ structure, is defined by an inverse permutation, which provides the
+ old indices of the reordered vertices, and a column block
+-decomposition of the reordered matrix, to help performing more
++decomposition of the reordered matrix, to help perform more
+ efficient block computations at the solving stage.
+ 
+ Inverse permutations are used, instead of direct permutations, because
+@@ -779,7 +779,7 @@ of sub-column blocks, \eg, in the case of nested dissection.
+ \iteme[\texttt{peritab}]
+ Pointer to the inverse permutation array.
+ \iteme[\texttt{mutedat}]
+-Mutual exclusion lock. When multi-threading is activated, it allows to
++Mutual exclusion lock. When multi-threading is activated, it allows one to
+ create critical sections to update the ordering data in a thread-safe
+ manner.
+ \end{itemize}
+@@ -919,7 +919,7 @@ memory writes while preserving cache locality.
+ 
+ For instance, in the case of graph coarsening discussed above, a hash
+ table cell may have the structure described below: \texttt{vertnum} is
+-the pass number (\ie,the index of the current coarse vertex the
++the pass number (\ie, the index of the current coarse vertex the
+ adjacency of which is being built), \texttt{vertend} is the hash index
+ (the number of the coarse vertex neighbor for which an edge must be
+ maintained), and \texttt{edgenum} is the index of the edge to be
+@@ -970,7 +970,7 @@ discards the unwanted low-order bits.
+ Once the hash table is set-up, it can be used efficiently with only a
+ few lines of code. To prevent data clustering in the array, the
+ initial index is computed by way of a multiplication by a number which
+-is prime with the size (hence, an odd number). For instance, from a
++is coprime with the size (hence, an odd number). For instance, from a
+ vertex number \texttt{vertnum}: $\mbox{\texttt{hashnum}} =
+ \mbox{\texttt{vertnum}} \times \mbox{HASHPRIME}$. Typically, the prime
+ number is $17$ or $31$, that is, a number such that multiplying by it
+@@ -1111,7 +1111,7 @@ been explicitly set to `\texttt{\~{}0}'.
+ When resizing takes place within a search loop, it may happen that the
+ location of the empty slot changes when the mask changes. Hence,
+ writing data to some empty slot after resizing may result in data
+-loss. To prevent such case, either resizing must happen before the
++loss. To prevent such a case, either resizing must happen before the
+ hash table index is computed, or the computation must be restarted by
+ jumping back to the beginning of the loop, as exemplified below.
+ 
+diff --git a/doc/src/maint/m_f.tex b/doc/src/maint/m_f.tex
+index dc6595d7..31d10759 100644
+--- a/doc/src/maint/m_f.tex
++++ b/doc/src/maint/m_f.tex
+@@ -12,7 +12,7 @@
+ \label{sec-file}
+ 
+ User-manageable file formats are described in the \scotch user's
+-guide. This section contains information that are relevant only to
++guide. This section contains information that is relevant only to
+ developers and maintainers.
+ 
+ For the sake of portability, readability, and reduction of storage space,
+@@ -22,7 +22,7 @@ Although one may speak of ``lines'' when describing file formats,
+ text-formatting characters such as newlines or tabulations are not
+ mandatory, and are not taken into account when files are read.
+ They are only used to provide better readability and understanding.
+-Whenever numbers are used to label objects, and unless explicitely
++Whenever numbers are used to label objects, and unless explicitly
+ stated, \textbf{numberings always start from zero}, not one.
+ 
+ \subsection{Decomposition-defined architecture files}
+@@ -42,7 +42,7 @@ The ``\texttt{deco 1}'' file format results from an $O(p^2)$
+ preprocessing of the ``\texttt{deco 0}'' target architecture
+ format. While the ``\texttt{deco 0}'' format contains a distance
+ matrix between all pairs of terminal domains, which is consequently in
+-in $\Theta(p^2/2)$, the ``\texttt{deco 1}'' format contains the
++$\Theta(p^2/2)$, the ``\texttt{deco 1}'' format contains the
+ distance matrix between any pair of domains, whether they are terminal
+ or not. Since there are roughly $2p$ non-terminal domains in a
+ target architecture with $p$ terminal domains, because all domains
+diff --git a/doc/src/maint/m_m.tex b/doc/src/maint/m_m.tex
+index 50748c17..7ab4962a 100644
+--- a/doc/src/maint/m_m.tex
++++ b/doc/src/maint/m_m.tex
+@@ -69,7 +69,7 @@ thus will be stored in files called \texttt{vgraph\_\lbt separate\_
+ xy\lbt .[ch]}, where \texttt{xy} is a two-letter reminder of the name
+ of your algorithm. Look into the \libscotch\ source directory for
+ already used codenames, and pick a free one.
+-In case you have more that one single source file, use extended names,
++In case you have more than one single source file, use extended names,
+ such as \texttt{vgraph\_\lbt separate\_\lbt xy\_\lbt subname\lbt
+ .[ch]}\enspace .
+ 
+@@ -104,13 +104,13 @@ strategy to compute its vertex separators.
+ 
+ Once the new method has been coded, its interface must be known to the
+ parser, so that it can be used in strategy strings. All of this is
+-done in the module strategy method files, the name of which always end
++done in the module strategy method files, the name of which always ends
+ in \texttt{\_st.[ch]}, that is, \texttt{vgraph\_\lbt separate\_\lbt st.[ch]}
+ for the \texttt{vgraph} module. Both files are to be updated.
+ 
+ In the header file {*\_st.h}, a new identifier must be created for the
+ new method in the \texttt{St\lbt Method\lbt Type} enumeration type,
+-preferrably placed in alphabetical order.
++preferably placed in alphabetical order.
+ 
+ In file {*\_st.c}, there are several places to update.
+ First, in the beginning of the module file, the header file of the new
+@@ -137,8 +137,8 @@ structures. If your new parameter structure is larger, you will have
+ to update the size of the \texttt{Strat\lbt Node\lbt Method\lbt Data}
+ type in file \texttt{parser.h}\enspace. The size of the \texttt{Strat\lbt
+ Node\lbt Method\lbt Data} type does not depend directly on the size of
+-the parameter structures (as could have been done by making it an union
+-of all of them) so as to to reduce the dependencies between the files
++the parameter structures (as could have been done by making it a union
++of all of them) so as to reduce the dependencies between the files
+ of the library. In most cases, the default size is sufficient, and a
+ test is added in the beginning of all method routines to ensure it is
+ the case in practice.
+@@ -167,20 +167,20 @@ point).
+ \subsubsection{Adding the new method to the \textsc{Make} compilation environment}
+ 
+ In order to be compiled with the \textsc{Make} environment, the new
+-method must files be added to the \texttt{Makefile} of the
++method files must be added to the \texttt{Makefile} of the
+ \texttt{src/\lbt libscotch} source directory. There are several places
+ to update.
+ 
+ First, you have to create the entry for the new method source files
+ themselves. The best way to proceed is to search for the one of an
+ already existing method, such as \texttt{vgraph\_\lbt separate\_\lbt fm},
+-and copy it to the right neighboring place, preferrably following the
++and copy it to the right neighboring place, preferably following the
+ alphabetical order.
+ 
+ Then, you have to add the new header file to the dependency list of
+ the module strategy method, that is, \texttt{vgraph\_\lbt separate\_\lbt
+ st} for graph separation methods. Here again, search for the
+-occurences of string \texttt{vgraph\_\lbt separate\_\lbt fm} to see where
++occurrences of string \texttt{vgraph\_\lbt separate\_\lbt fm} to see where
+ it is done.
+ 
+ Finally, add the new object file to the component list of the
+@@ -210,7 +210,7 @@ Implement the C interface of the routine in a
+ file must include \texttt{src/\lbt libscotch/\lbt module.h}\enspace,
+ so that function renaming can take place whenever necessary;
+ \item
+-Whether appropriate, implement the Fortran interface of the routine
++Where appropriate, implement the Fortran interface of the routine
+ within a \texttt{src/\lbt libscotch/\lbt library\_*\_f.c} source
+ file. The routines in this file will call the former ones. This source
+ file must include \texttt{src/\lbt libscotch/\lbt module.h} as well,
+@@ -344,7 +344,7 @@ Check that the continuous integration went well.
+ 
+ \noi
+ In \texttt{fpellegr/scotch}, on the left, in tab ``Merge request'',
+-clich on ``New merge request'', to \texttt{scotch/scotch}. Put version
++click on ``New merge request'', to \texttt{scotch/scotch}. Put version
+ number as title (e.g.: ``v7.0.7''), and, in the message, a summary and
+ itemized list of the improvements brought by the release. Then, click
+ to generate the merge request.
+diff --git a/doc/src/maint/m_n.tex b/doc/src/maint/m_n.tex
+index 71a0624c..961ff4aa 100644
+--- a/doc/src/maint/m_n.tex
++++ b/doc/src/maint/m_n.tex
+@@ -84,7 +84,7 @@ would require extra tests within nested loops).
+ 
+ In the following code snippet, the use of a \texttt{goto} statement
+ allows one to jump directly to a long block that would else have to be
+-duplicated, or the execution of which would require to add a dedicated
++duplicated, or the execution of which would require adding a dedicated
+ flag to pass in sequence the two tests that guard the block.
+ \begin{lstlisting}
+           if (hashtab[helmend].vertnum != velmnum) { /* If edge not yet created        */
+@@ -101,7 +101,7 @@ test:         if (nghbnbr <= 0) {                 /* If threshold reached
+ 
+ Label names for \texttt{goto} statements should be in lowercase only,
+ as their visibility is limited to the inside of a routine, like local
+-variables. They should be short and telling, \eg~: ``\texttt{fail}'',
++variables. They should be short and telling, \eg: ``\texttt{fail}'',
+ ``\texttt{loop}'', ``\texttt{nomatch}'', ``\texttt{redo}'', etc. Their
+ indentation rules are explained below.
+ 
+@@ -122,7 +122,7 @@ or function).
+ When several labels of the same kind are present in the same function,
+ they are numbered consecutively with an integer suffix, \eg:
+ ``\texttt{fail1}'', ``\texttt{fail2}''. Labels are numbered by order
+-of definition in the code, and not by of first occurrence of use.
++of definition in the code, and not by order of first occurrence of use.
+ 
+ \subsubsection{The \texttt{return} keyword}
+ 
+@@ -195,7 +195,7 @@ following rules:
+   Block comments start with ``\texttt{/*}'' and end with
+   ``\texttt{*/}'' on a separate subsequent line. Intermediate lines
+   start with ``\texttt{**}''. All these comment markers are placed at
+-  colums zero. Comment text is separated from the comment markers by a
++  columns zero. Comment text is separated from the comment markers by a
+   single space character. Text in block comments is made of titles or
+   of full sentences, that are terminated with a punctuation sign (most
+   often a final dot).
+@@ -216,7 +216,7 @@ following rules:
+   line comments are present on consecutive lines, comment terminators
+   are aligned to the farthest comment terminator.
+ 
+-  Comment text always starts with an uppercase letter, and have no
++  Comment text always starts with an uppercase letter, and has no
+   terminating punctuation sign. They are written in the imperative
+   mode, and a positive form (no question asked).
+ 
+@@ -233,7 +233,7 @@ following rules:
+ 
+ Data types, variables, structure fields and function names follow
+ strict naming conventions. These conventions strongly facilitate the
+-understanding of the meaning of the expressions, and prevent from
++understanding of the meaning of the expressions, and prevent
+ coding mistakes. For instance, ``\texttt{verttax[edgenum]}'' would
+ clearly be an invalid expression, as a vertex array cannot be indexed
+ by an edge number. Hence, potential contributors are required to
+@@ -277,7 +277,7 @@ The current project prefixes are:
+ 
+ Variables and fields of the sequential \scotch\ software are commonly
+ built from a radical and a suffix. When contextualization is required,
+-e.g., the same kind of variable appear in two different objects, a
++e.g., the same kind of variable appears in two different objects, a
+ prefix is added. In \ptscotch, a second radical is commonly used, to
+ inform on variable locality or duplication across processes.
+ 
+@@ -298,11 +298,11 @@ vertices of a derived graph (e.g., an induced graph).
+ \item
+ \texttt{vlbl}: user-defined vertex label (at the user API level).
+ \item
+-\texttt{edge}: edge (\ie., arcs, in fact).
++\texttt{edge}: edge (\ie, arcs, in fact).
+ \item
+ \texttt{edlo}: edge (arc) load.
+ \item
+-\texttt{enoh}: non-halo edge (\ie., arcs, in fact).
++\texttt{enoh}: non-halo edge (\ie, arcs, in fact).
+ \item
+ \texttt{arch}: target architecture.
+ \item
+@@ -345,7 +345,7 @@ index of some (graph) vertex, that can be used to access adjacency
+ $0 \leq \mathtt{vertnum} < \mathtt{vertnbr}$ if the
+ vertex index is un-based, and $\mathtt{baseval} \leq
+ \mathtt{vertnum} < \mathtt{vertnnd}$
+-if the index is based, that it, counted starting from
++if the index is based, that is, counted starting from
+ $\mathtt{baseval}$.
+ \item
+ \texttt{ptr}: pointer to an instance of an item of some radical type
+diff --git a/doc/src/ptscotch/p_c.tex b/doc/src/ptscotch/p_c.tex
+index c493991e..a67fa103 100644
+--- a/doc/src/ptscotch/p_c.tex
++++ b/doc/src/ptscotch/p_c.tex
+@@ -57,7 +57,7 @@ A new set of routines has been designed, to ease the use of the
+ \libscotch\ as a dynamic library. The {\tt SCOTCH\_\lbt version}
+ routine returns the version, release and patchlevel numbers of the
+ library being used. The {\tt SCOTCH\_\lbt *Alloc} routines,
+-which are only available in the C interface at the time being,
++which are only available in the C interface for the time being,
+ dynamically allocate storage space for the opaque API
+ \scotch\ structures, which frees application programs from the need
+ to be systematically recompiled because of possible changes of
+diff --git a/doc/src/ptscotch/p_d.tex b/doc/src/ptscotch/p_d.tex
+index 040f4f7b..9748a2c9 100644
+--- a/doc/src/ptscotch/p_d.tex
++++ b/doc/src/ptscotch/p_d.tex
+@@ -70,7 +70,7 @@ case of trouble.
+ The integer values handled by \scotch\ are based on the
+ {\tt SCOTCH\_\lbt Num} type, which equates by default to the {\tt int}
+ C type, corresponding to the {\tt INTEGER} Fortran type, both of which
+-being of machine word size. To coerce the length of the
++are of machine word size. To coerce the length of the
+ {\tt SCOTCH\_\lbt Num} integer type to 32 or 64 bits, one can use the
+ ``{\tt -DINTSIZE32}'' or ``{\tt -DINTSIZE64}'' flags, respectively, or
+ else use the ``{\tt -DINT=}'' definition, at compile time. For
+diff --git a/doc/src/ptscotch/p_e.tex b/doc/src/ptscotch/p_e.tex
+index 56405d63..f8cba892 100644
+--- a/doc/src/ptscotch/p_e.tex
++++ b/doc/src/ptscotch/p_e.tex
+@@ -21,7 +21,7 @@ Character ``{\tt\bf \%}'' in bold represents the shell prompt.
+ \item
+ Create a distributed source graph file of $7$ fragments from the
+ centralized source graph file {\tt brol.grf} stored in the current
+-directory of process $0$ of the MPI environment, and stores the
++directory of process $0$ of the MPI environment, and store the
+ resulting fragments in files labeled with the proper number of
+ processors and processor ranks.
+ \\
+@@ -56,7 +56,7 @@ of graph {\tt brol.grf}, and create an {\sc Open Inventor} file called
+ }
+ \item
+ Compute on $4$ processors an ordering of the compressed graph {\tt
+-brol.\lbt grf.\lbt gz}, and output the resulting ordering on
++brol.\lbt grf.\lbt gz}, and output the resulting ordering in
+ compressed form.
+ \\
+ 
+diff --git a/doc/src/ptscotch/p_f.tex b/doc/src/ptscotch/p_f.tex
+index 97b37576..9b1030cb 100644
+--- a/doc/src/ptscotch/p_f.tex
++++ b/doc/src/ptscotch/p_f.tex
+@@ -18,7 +18,7 @@ describing file formats, text-formatting characters such as newlines
+ or tabulations are not mandatory, and are not taken into account when
+ files are read.  They are only used to provide better readability and
+ understanding.  Whenever numbers are used to label objects, and unless
+-explicitely stated, {\bf numberings always start from zero}, not one.
++explicitly stated, {\bf numberings always start from zero}, not one.
+ 
+ \subsection{Distributed graph files}
+ \label{sec-file-dsgraph}
+@@ -100,7 +100,7 @@ neighbor list. If vertex labels are provided, vertices can also be
+ stored in any order in the file.
+ 
+ Figure~\ref{fig-file-dsgraph} shows the contents of two complementary
+-distributed graph files modeling a cube with unity vertex and edge
++distributed graph files modeling a cube with unit vertex and edge
+ weights and base $0$, distributed across two processors.
+ 
+ \begin{figure}[hbt]
+@@ -148,7 +148,7 @@ a cube distributed across two processors.}
+ The auxiliary distributed mesh file format has been created to support
+ the implementation of the prototype \texttt{Dmesh} class representing
+ distributed meshes. The main use of these files, which usually end
+-in``{\tt \@.adm}'', is as input of the \texttt{dmesh\lbt Load\,()}
++in ``{\tt \@.adm}'', is as input of the \texttt{dmesh\lbt Load\,()}
+ routine. Unlike the \scotch\ mesh data structures and file formats,
+ which are symmetric, this mesh format only provides adjacency lists
+ for elements: the list of nodes connected to a given element is
+diff --git a/doc/src/ptscotch/p_i.tex b/doc/src/ptscotch/p_i.tex
+index 72143450..e7ef98b9 100644
+--- a/doc/src/ptscotch/p_i.tex
++++ b/doc/src/ptscotch/p_i.tex
+@@ -54,7 +54,7 @@ machine usually leads to worse running times, because simple cut
+ minimization can induce more expensive long-distance
+ communication~\cite{hamm92,wacrevjo95}; the static mapping problem is
+ gaining popularity as most of the newer massively parallel machines
+-have a strongly NUMA architecture
++have a strongly NUMA architecture.
+ 
+ \subsection{Sparse matrix ordering}
+ 
+@@ -224,7 +224,7 @@ it is easy to compute, allows incremental updates performed by
+ iterative algorithms, and
+ its minimization favors the mapping of intensively intercommunicating
+ processes onto nearby processors;
+-regardless of the type of routage implemented on the target machine
++regardless of the type of routing implemented on the target machine
+ (store-and-forward or cut-through), it models the traffic on the
+ interconnection network and thus the risk of congestion.
+ 
+@@ -277,7 +277,7 @@ as\\[-1.3em]
+ $\dexp \eqdef {\mexp \over \mdil}$ is smaller than $1$ when the mapper
+ succeeds in putting heavily intercommunicating processes closer to each other
+ than it does for lightly communicating processes; they are equal if all edges
+-have same weight.
++have the same weight.
+ 
+ \subsubsection{The Dual Recursive Bipartitioning algorithm}
+ \label{sec-algo-drb}
+@@ -320,11 +320,11 @@ Set_Of_Processes   P;
+ \noi
+ The association of a subdomain with every process defines a partial
+ mapping of the process graph. As bipartitionings are performed,
+-the subdomain sizes decrease, up to give a complete mapping when all
++the subdomain sizes decrease, until they give a complete mapping when all
+ subdomains are of size~one.
+ \\
+ 
+-The above algorithm lies on the ability to define five main objects:
++The above algorithm relies on the ability to define five main objects:
+ \begin{itemize}
+ \item
+ a domain structure, which represents a set of processors in the target
+@@ -671,12 +671,12 @@ machine is not thread-safe.
+ 
+ At the end of the folding process, every processor has a folded
+ subgraph fragment of one of the two folded subgraphs, and the nested
+-dissection process car recursively proceed independently on each
++dissection process can recursively proceed independently on each
+ subgroup of $\frac{p}{2}$ (then $\frac{p}{4}$, $\frac{p}{8}$,
+ etc\@.) processors, until each subgroup is reduced to a single
+ processor. From then on, the nested dissection process will go on
+ sequentially on every processor, using the nested dissection routines
+-of the \scotch\ library, eventually ending in a coupling with minimum
++of the \scotch\ library, possibly ending in a coupling with minimum
+ degree methods~\cite{peroam00a}, as described in the previous section.
+ 
+ \begin{figure}
+@@ -718,7 +718,7 @@ parametrized so as to allow one to choose between two options. Either
+ all coarsened vertices are kept on their local processors (that is,
+ processors that hold at least one of the ends of the coarsened edges),
+ as shown in the first steps of Figure~\ref{fig-sepa}, which decreases
+-the number of vertices owned by every processor and speeds-up future
++the number of vertices owned by every processor and speeds up future
+ computations, or else coarsened graphs are folded and duplicated, as
+ shown in the next steps of Figure~\ref{fig-sepa}, which increases the
+ number of working copies of the graph and can thus reduce
+@@ -820,7 +820,7 @@ distributed graph.
+ \label{fig-band}
+ \end{figure}
+ 
+-Basing on these band graphs, we have implemented a multi-sequential
++Based on these band graphs, we have implemented a multi-sequential
+ refinement algorithm, outlined in Figure~\ref{fig-multi}. At every
+ distributed uncoarsening step, a distributed band graph is
+ created. Centralized copies of this band graph are then gathered on
+diff --git a/doc/src/ptscotch/p_l.tex b/doc/src/ptscotch/p_l.tex
+index de5c1a03..153b64fe 100644
+--- a/doc/src/ptscotch/p_l.tex
++++ b/doc/src/ptscotch/p_l.tex
+@@ -44,7 +44,7 @@ Section~\ref{sec-lib-func-error}.
+ 
+ A \parmetis\ compatibility library, called {\tt lib\lbo ptscotch\lbo
+ parmetis.a}, is also available. It allows users who were previously
+-using \parmetis\ in their software to take advantage of the efficieny
++using \parmetis\ in their software to take advantage of the efficiency
+ of \ptscotch\ without having to modify their code. The services
+ provided by this library are described in
+ Section~\ref{sec-lib-func-parmetis}.
+@@ -53,7 +53,7 @@ Section~\ref{sec-lib-func-parmetis}.
+ \label{sec-lib-thread}
+ 
+ \scotch\ and \ptscotch\ comprise several multi-threaded algorithms,
+-which can significally reduce overall computation time. Also, thread
++which can significantly reduce overall computation time. Also, thread
+ management in \scotch\ is now dynamic, and is controlled by
+ \texttt{SCOTCH\_\lbt Context} objects. These objects define
+ user-configurable execution contexts, in which \libptscotch\ library
+@@ -212,7 +212,7 @@ necessary.
+ 
+ For routines that read or write data using a {\tt FILE~*} stream
+ in C, the Fortran counterpart uses an {\tt INTEGER} parameter which
+-is the numer of the Unix file descriptor corresponding to the logical
++is the number of the Unix file descriptor corresponding to the logical
+ unit from which to read or write. In most Unix implementations of
+ Fortran, standard descriptors 0 for standard input (logical unit 5),
+ 1 for standard output (logical unit 6) and 2 for standard error are
+@@ -274,7 +274,7 @@ files, such that prototypes of the parallel \libscotch\ routines are
+ properly defined.
+ 
+ The parallel routines of the \libscotch\ library, along with
+-taylored versions of the sequential routines, are grouped in a
++tailored versions of the sequential routines, are grouped in a
+ library file called {\tt libptscotch.a}. Default error routines that
+ print an error message and exit are provided in the classical
+ \scotch\ library file {\tt libptscotcherr.a}.
+@@ -479,7 +479,7 @@ for {\tt vend\lbt loc\lbt tab}. In this case, illustrated in
+ Figure~\ref{fig-lib-dgraf-one}, {\tt vert\lbt loc\lbt tab} is of size
+ $\mbox{\tt vert\lbt loc\lbt nbr} + 1$ and {\tt vend\lbt loc\lbt tab}
+ points to $\mbox{\tt vert\lbt loc\lbt tab} + 1$.
+-For these graphs , called ``compact edge array graphs'', or ``compact
++For these graphs, called ``compact edge array graphs'', or ``compact
+ graphs'' for short, {\tt vert\lbt loc\lbt tab} is sorted in
+ ascending order, $\mbox{\tt vert\lbt loc\lbt tab[}\lbt\mbox{\tt
+ baseval]} = \mbox{\tt baseval}$ and $\mbox{\tt vert\lbt loc\lbt
+@@ -527,7 +527,7 @@ numbered in global vertex order, from $(\mbox{\tt baseval} +
+ 
+ Only {\tt edgeloctab} has to be provided by the user. {\tt edge\lbt
+ gst\lbt tab} is internally computed by \ptscotch\ whenever needed,
+-or can be explicitey asked for by the user by calling function
++or can be explicitly asked for by the user by calling function
+ {\tt SCOTCH\_\lbt dgraph\lbt Ghst}.
+ This array can serve to index user-defined arrays of quantities borne
+ by graph vertices, which can be exchanged between neighboring
+@@ -554,7 +554,7 @@ vertloctab} + 1$. {\tt edgeloctab} edge arrays hold global indices
+ of end vertices, while optional {\tt edgegsttab} edge arrays hold
+ local and ghost indices. {\tt edgelocnbr} is the local number of arcs
+ (that is, twice the number of edges), including arcs to local vertices
+-as well as to ghost vertices {\tt veloloctab} and {\tt edloloctab} are
++as well as to ghost vertices. {\tt veloloctab} and {\tt edloloctab} are
+ not represented.}
+ \label{fig-lib-dgraf-one}
+ \end{figure}
+@@ -628,7 +628,7 @@ graph. Unlike other \scotch\ and \ptscotch\ data structures, such as
+ the \texttt{SCOTCH\_\lbt Mesh} centralized data structure, which are
+ symmetric, this mesh data type only provides adjacency lists for
+ elements: the list of nodes connected to a given element is available,
+-while the node-to-element adjacency is currently not. Hence, at the
++while the node-to-element adjacency is currently not. Hence, for the
+ time being, there is no possibility to provide node weights, since
+ node vertices have no existence. Element weights are not handled to
+ date either, but that may change in the future if the need arises. Due
+@@ -690,7 +690,7 @@ Number of local element-to-node arcs borne by the given process.
+ \iteme[{\tt velmloctab}]
+ Array of start indices in {\tt eelmloctab} of
+ vertex adjacency sub-arrays. Since distributed mesh numbering is
+-compact, this array possesses and extra slot, to record the after-last
++compact, this array possesses an extra slot, to record the after-last
+ based number of local element-to-node arcs, that is,
+ $\mbox{\tt velm\lbt loc\lbt tab[velm\lbt loc\lbt nbr]} =
+ (\mbox{\tt eelm\lbt loc\lbt nbr[} +
+@@ -780,7 +780,7 @@ a complete example.
+ \centering\includegraphics[scale=0.47]{p_f_orb.eps}
+ \caption{Arrays resulting from the ordering by complete nested
+ dissection of a 4 by 3 grid based from $1$. Leftmost grid is the
+-original grid, and righmost grid is the reordered grid, with
++original grid, and rightmost grid is the reordered grid, with
+ separators shown and column block indices written in bold.}
+ % using strategy  n{sep=hf{bal=0},ole=s,ose=s}
+ \label{fig-lib-ord-block}
+@@ -802,7 +802,7 @@ given in the next sections, users who do not have specific needs can
+ take advantage of default strategies already implemented in the
+ \libscotch, which will yield very good results in most cases. By
+ doing so, they will spare themselves the hassle of updating their
+-strategies to comply to subsequent syntactic changes, and they will
++strategies to comply with subsequent syntactic changes, and they will
+ benefit from the availability of new partitioning or ordering methods
+ as soon as they are made available.
+ 
+@@ -1043,7 +1043,7 @@ The currently available parallel vertex separation methods are the
+ following.
+ \begin{itemize}
+ \iteme[{\tt b}]
+-Band method. Basing on the current distributed graph and on its
++Band method. Based on the current distributed graph and on its
+ partition, this method creates a new distributed graph reduced to the
+ vertices which are at most at a given distance from the current
+ frontier, runs a parallel graph bipartitioning strategy on this graph,
+@@ -1122,7 +1122,7 @@ at the lowest level of the coarsening process.
+ Set the threshold maximum coarsening ratio over which graphs
+ % or meshes
+ are no longer coarsened. The ratio of any given coarsening cannot be
+-less that $0.5$ (case of a perfect matching), and cannot be greater
++less than $0.5$ (case of a perfect matching), and cannot be greater
+ than $1.0$. Coarsening stops when either the coarsening ratio is
+ above the maximum coarsening ratio, or the graph
+ % or mesh
+@@ -1273,7 +1273,7 @@ sequential ordering methods, please refer to the
+ \iteme[{\tt s}]
+ Simple method. Vertices are ordered in their natural order. This
+ method is fast, and should be used to order separators if the number
+-of extra-diagonal blocks is not relevant
++of extra-diagonal blocks is not relevant.
+ \end{itemize}
+ 
+ \subsubsection{Parallel node separation strategy strings}
+@@ -1351,7 +1351,7 @@ The currently available parallel vertex separation methods are the
+ following.
+ \begin{itemize}
+ \iteme[{\tt b}]
+-Band method. Basing on the current distributed graph and on its
++Band method. Based on the current distributed graph and on its
+ partition, this method creates a new distributed graph reduced to the
+ vertices which are at most at a given distance from the current
+ separator, runs a parallel vertex separation strategy on this graph,
+@@ -1397,7 +1397,7 @@ at the lowest level of the coarsening process.
+ Set the threshold maximum coarsening ratio over which graphs
+ % or meshes
+ are no longer coarsened. The ratio of any given coarsening cannot be
+-less that $0.5$ (case of a perfect matching), and cannot be greater
++less than $0.5$ (case of a perfect matching), and cannot be greater
+ than $1.0$. Coarsening stops when either the coarsening ratio is
+ above the maximum coarsening ratio, or the graph
+ % or mesh
+@@ -1581,7 +1581,7 @@ process, used to create the {\tt proccnttab} array.
+ {\tt vertlocmax} is the maximum number of local vertices to be created
+ on the calling process, used to create the {\tt proc\lbt vrt\lbt tab}
+ array of global indices, and which must be set to {\tt vert\lbt
+-loc\lbt nbr} for graphs wihout holes in their global numbering.
++loc\lbt nbr} for graphs without holes in their global numbering.
+ {\tt vertloctab} is the local adjacency index array, of size $({\tt
+ vertlocnbr} + 1)$ if the edge array is compact (that is, if {\tt
+ vendloctab} equals $\mbox{\tt vertloctab}+1$ or {\tt NULL}), or of
+@@ -1652,7 +1652,7 @@ SCOTCH\_\lbt Dgraph} structure. Therefore, great care should be taken
+ not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
+ dgraph\lbo Build} as long as the graph structure is in use. Every
+ update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
+-dgraph\lbo Free}, to free internal graph structures, and eventually
++dgraph\lbo Free}, to free internal graph structures, and possibly
+ followed by a new call to {\tt SCOTCH\_\lbt dgraph\lbo Build} to
+ re-build these internal structures so as to be able to use the new
+ distributed graph.
+@@ -1799,7 +1799,7 @@ The {\tt SCOTCH\_dgraphCoarsen} routine creates in the
+ {\tt SCOTCH\_\lbt Dgraph} structure pointed to by {\tt coargrafptr}
+ a distributed coarsened graph from the {\tt SCOTCH\_\lbt Dgraph}
+ pointed to by {\tt finegrafptr}. The coarsened graph is created only
+-if it is comprises more than {\tt coarnbr} vertices, or if the
++if it comprises more than {\tt coarnbr} vertices, or if the
+ coarsening ratio is lower than {\tt coarrat}. Valid coarsening ratio
+ values range from $0.5$ (in the case of a perfect matching) to $1.0$
+ (if no vertex could be coarsened). Classical threshold values range
+@@ -1834,7 +1834,7 @@ located on the local process, which has to be doubled to obtain an
+ upper bound on the number of \texttt{SCOTCH\_\lbt Num}s contained in
+ \texttt{multloctab}. Note that, in case of folding, a redistribution
+ of vertices is performed, so that the number of local coarse vertices
+-may be greater that the number of local fine vertices.
++may be greater than the number of local fine vertices.
+ 
+ {\tt coargrafptr} must have been initialized with the
+ {\tt SCOTCH\_\lbt dgraph\lbt Init} routine before
+@@ -2020,7 +2020,7 @@ vert\lbt loc\lbt tab} will be accessible as {\tt myarray\lbt
+ In order for this feature to behave properly, the {\tt indxtab}
+ array must be word-aligned with the graph arrays. This is
+ automatically enforced on most systems, but some care should be
+-taken on systems that allow to access data that is not
++taken on systems that allow one to access data that is not
+ word-aligned. On such systems, declaring the array after a
+ dummy {\tt double\lbt precision} array can coerce the compiler
+ into enforcing the proper alignment. The integer value returned in
+@@ -2164,7 +2164,7 @@ are in turn inserted into the queue.
+ The \texttt{seedloctab} array, which must be of a size at least equal
+ to \texttt{vertlocnbr} as it will serve as the local vertex queue,
+ holds the \texttt{seedlocnbr} local vertex indices of the local
+-seeds. This represent the initial state of the vertex queue.
++seeds. This represents the initial state of the vertex queue.
+ 
+ Colors are represented as positive or zero integer values. The
+ \texttt{partgsttab} array, which must be of a size at least equal to
+@@ -2236,7 +2236,7 @@ that have their associated {\tt org\lbt part\lbt loc\lbt tab} cell
+ value equal to {\tt indpartval}. This value is necessary to internal
+ array allocations. While it could have been easily computed by
+ \scotch, by traversing the {\tt orgpart\lbt gsttab} array, making it
+-used-provided spares such a traversal if the user already knows the
++user-provided spares such a traversal if the user already knows the
+ value. If it is not the case, setting this value to {\tt -1} will make
+ \scotch\ compute it automatically.
+ 
+@@ -2435,7 +2435,7 @@ $\left\lceil\frac{\mbox{vertglbnbr}}{\mbox{procglbnbr}}\right\rceil$
+ or
+ $\left\lfloor\frac{\mbox{vertglbnbr}}{\mbox{procglbnbr}}\right\rfloor$
+ vertices, according to its rank: processes of lower ranks are filled
+-first, eventually with one more vertex than processes of higher ranks.
++first, possibly with one more vertex than processes of higher ranks.
+ 
+ \progret
+ 
+@@ -2928,7 +2928,7 @@ target vertex to which the corresponding source vertex is mapped.
+ The numbering of target values is {\em not\/} based: target vertices
+ are numbered from $0$ to the number of target vertices minus $1$.
+ 
+-{\bf Attention}: version {\sc 6.0} of \scotch\ does not allow yet to
++{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
+ map distributed graphs onto target architectures which are not
+ complete graphs. This restriction will be removed in the next release.
+ 
+@@ -2971,7 +2971,7 @@ vertex to which the corresponding source vertex is mapped. The
+ numbering of target values is {\em not\/} based: target vertices are
+ numbered from $0$ to the number of target vertices, minus $1$.
+ 
+-{\bf Attention}: version {\sc 6.0} of \scotch\ does not allow yet to
++{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
+ map distributed graphs onto target architectures which are not
+ complete graphs. This restriction will be removed in the next release.
+ 
+@@ -3144,7 +3144,7 @@ scotchfdgraphmapstat ( & doubleprecision (*)   & grafdat, \\
+ 
+ The \texttt{SCOTCH\_dgraphMapStat} routine computes a set of
+ statistics on the distributed mapping structure pointed to by
+-\texttt{mappptr}, resuting from the mapping of the distributed graph
++\texttt{mappptr}, resulting from the mapping of the distributed graph
+ pointed to by \texttt{grafdat}.
+ 
+ A subdomain of a mapping is the set of all the source graph vertices
+@@ -3383,7 +3383,7 @@ is described by means of local vertex lists, one for each process:
+ \texttt{listnbr} holds the number of local vertices to keep in the
+ induced subgraph, the local indices of which are given, in any order, in
+ the \texttt{listtab} array. Note that \texttt{listtab} must contain local
+-vertex numbers, i.e ranging from \texttt{baseval} to $\mathtt{vertlocnbr}
++vertex numbers, i.e., ranging from \texttt{baseval} to $\mathtt{vertlocnbr}
+ + \mathtt{baseval}$.
+ 
+ Because an ordering always refers to the full graph, the ordering
+@@ -3464,7 +3464,7 @@ The {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt Init} routine should be the
+ first function to be called upon a {\tt SCOTCH\_\lbt Dordering}
+ structure for ordering distributed graphs. When the ordering structure
+ is no longer of use, the {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt Exit}
+-function must be called, in order to to free its internal structures.
++function must be called, in order to free its internal structures.
+ 
+ \progret
+ 
+@@ -3800,7 +3800,7 @@ the first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
+ structure to be used for gathering distributed ordering data. When the
+ centralized ordering structure is no longer of use, the {\tt
+ SCOTCH\_\lbt dgraph\lbt Corder\lbt Exit} function must be called, in
+-order to to free its internal structures.
++order to free its internal structures.
+ 
+ \progret
+ 
+@@ -3938,7 +3938,7 @@ contents of the arrays passed to
+ \texttt{SCOTCH\_\lbt dmesh\lbt Build\lbo Adm} as long as the mesh
+ structure is in use. Every update of the arrays should be preceded by
+ a call to \texttt{SCOTCH\_\lbt dmesh\lbo Free}, to free internal mesh
+-structures, and eventually followed by a new call to
++structures, and possibly followed by a new call to
+ \texttt{SCOTCH\_\lbt dmesh\lbo Build\lbo Adm} to
+ re-build these internal structures so as to be able to use the new
+ distributed mesh.
+@@ -4037,7 +4037,7 @@ passed as parameter \texttt{indxtab}, then the first cell of array
+ In order for this feature to behave properly, the {\tt indxtab}
+ array must be word-aligned with the mesh arrays. This is
+ automatically enforced on most systems, but some care should be
+-taken on systems that allow to access data that is not
++taken on systems that allow one to access data that is not
+ word-aligned. On such systems, declaring the array after a
+ dummy {\tt double\lbt precision} array can coerce the compiler
+ into enforcing the proper alignment. The integer value returned in
+@@ -4819,7 +4819,7 @@ DETERMINISTIC} set, this random number generator is initialized with
+ a prescribed, default seed. In this case, any two runs of the same
+ sequence of \libscotch\ routines will yield the same result. The
+ first flag will be sufficient when \scotch\ is run on a single thread,
+-while he second one is necessary when \scotch\ is run on several
++while the second one is necessary when \scotch\ is run on several
+ threads, because multi-threaded versions of the \libscotch\ routines
+ may rely by default on non-deterministic algorithms that are not only
+ sensitive to the pseudo-random sequence but also to system artifacts
+@@ -4831,7 +4831,7 @@ different solution spaces. The \texttt{SCOTCH\_\lbt random\lbt Proc}
+ routine allows the user to set an instance (processor) number that
+ will be used to parametrize the random seed, hence providing different
+ pseudo-random sequences for each instance number. However, when any of
+-the two aforementioned compilation flags have been set, these sequence
++the two aforementioned compilation flags have been set, these sequences
+ will still be deterministic: two runs of a sequence of
+ \libscotch\ routines taking place after a call to \texttt{SCOTCH\_\lbt
+ random\lbt Reset} will always yield the same results.
+@@ -4841,7 +4841,7 @@ In the case where the user wants to run concurrently
+ determinism cannot be ensured using the global pseudo-random
+ generator, because of the non-determinism in the way concurrent
+ routines retrieve the values of the pseudo-random sequence. Moreover,
+-because the global pseudo-number generator is not protected against
++because the global pseudo-random number generator is not protected against
+ race conditions, calling it concurrently from several threads may
+ yield unpredictable results. Hence, in this case, users should use a
+ different \texttt{SCOTCH\_\lbt Context} for each master thread, that
+@@ -4932,8 +4932,8 @@ The {\tt SCOTCH\_randomSeed} routine sets to {\tt seedval} the
+ seed of the global pseudo-random generator used by default by
+ some \scotch\ algorithms. All subsequent calls to {\tt SCOTCH\_\lbt
+ random\lbt Reset} will use this value to reset the pseudo-random
+-generator. In he case when no random seed is defined by the user, then
+-depending whether \scotch\ has been compiled with any of the flags
++generator. In the case when no random seed is defined by the user, then
++depending on whether \scotch\ has been compiled with any of the flags
+ {\tt COMMON\_\lbt RANDOM\_\lbt FIXED\_\lbt SEED} or {\tt SCOTCH\_\lbt
+ DETERMINISTIC} set or not, either the same pseudo-random seed will be
+ always used, or a situation-dependent seed will be used,
+@@ -4974,7 +4974,7 @@ of threads. This is when \texttt{SCOTCH\_\lbt Context} objects are
+ necessary.
+ 
+ A \texttt{SCOTCH\_\lbt Context} is a data structure that encapsulates
+-an environment execution for the routines of the
++an execution environment for the routines of the
+ \libscotch\ library. Essentially, it contains the set of threads that
+ will be used for performing computations, and a private, independent
+ pseudo-random number generator.
+@@ -5045,7 +5045,7 @@ scotchfmemcur ( & integer*{\it idx} & memcur) \\
+ When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
+ TRACE} flag set, the {\tt SCOTCH\_memCur} routine returns the amount
+ of memory, in bytes, that is currently allocated by \scotch\ on the
+-current processing element, either by itself or on the behalf of the
++current processing element, either by itself or on behalf of the
+ user. Else, the routine returns {\tt -1}.
+ 
+ The returned figure does not account for the memory that has been
+@@ -5089,7 +5089,7 @@ scotchfmemmax ( & integer*{\it idx} & memcur) \\
+ When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
+ TRACE} flag set, the {\tt SCOTCH\_memMax} routine returns the maximum
+ amount of memory, in bytes, ever allocated by \scotch\ on the current
+-processing element, either by itself or on the behalf of the
++processing element, either by itself or on behalf of the
+ user. Else, the routine returns {\tt -1}.
+ 
+ The returned figure does not account for the memory that has been
+@@ -5121,7 +5121,7 @@ The \parmetis\ compatibility library provides stubs which redirect some
+ calls to \parmetis\ routines to the corresponding \ptscotch\ counterparts.
+ In order to use this feature, the only thing to do is to re-link the
+ existing software with the {\tt lib\lbo ptscotch\lbo parmetis} library, and
+-eventually with the original \parmetis\ library if the software uses
++possibly with the original \parmetis\ library if the software uses
+ \parmetis\ routines which do not need to have \ptscotch\ equivalents, such
+ as graph transformation routines.
+ In that latter case, the ``{\tt -lptscotch\lbt parmetis}'' argument must be
+@@ -5214,7 +5214,7 @@ equivalent to the one returned by the original {\tt ParMETIS\_V3\_NodeND}
+ routine, else it is filled with $-1$ values.
+ 
+ Users willing to get the tree structure of orderings computed on
+-numbers of processors which are not power of two should use the native
++numbers of processors which are not a power of two should use the native
+ \ptscotch\ ordering routine, and extract the relevant information from
+ the distributed ordering with the {\tt SCOTCH\_\lbt dgraph\lbt
+ Order\lbt Cblk\lbt Dist} and {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt
+diff --git a/doc/src/ptscotch/p_n.tex b/doc/src/ptscotch/p_n.tex
+index 37c67ebb..2144b48a 100644
+--- a/doc/src/ptscotch/p_n.tex
++++ b/doc/src/ptscotch/p_n.tex
+@@ -73,14 +73,14 @@ Please proceed as explained below.
+ Write the code of the method itself. First, choose a free two-letter
+ code to describe your method, say ``xy''. In the {\tt libscotch}
+ source directory, create files {\tt vgraph\_\lbt separate\_\lbt xy.c}
+-and {\tt vgraph\_\lbt separate\_\lbt xy.h}, basing on existing
++and {\tt vgraph\_\lbt separate\_\lbt xy.h}, based on existing
+ files such as {\tt vgraph\_\lbt separate\_\lbt gg.c} and {\tt
+ vgraph\_\lbt separate\_\lbt gg.h}, for instance.
+ 
+ If the method is complex, it can be split across several other files,
+ which will be named {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt first\lbt
+ module\lbt name.c}, {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt second\lbt
+-module\lbt name.c}, eventually with matching header files.
++module\lbt name.c}, possibly with matching header files.
+ 
+ If the method has parameters, create a structure called {\tt
+ Vgraph\lbt Separate\lbt Xy\lbt Param}, which contains types that
+@@ -95,7 +95,7 @@ what all of its parameters mean.
+ 
+ At the end of your method, always call, when the {\tt SCOTCH\_\lbt
+ DEBUG\_\lbt VGRAPH2} debug flag is set, the {\tt vgraph\lbt Check}
+-routine, to avoid the spreading of eventual bugs to other parts of
++routine, to avoid the spreading of possible bugs to other parts of
+ the \libscotch\ library.
+ \item
+ Add the method to the parser tables. The files to update are
+@@ -112,7 +112,7 @@ In the top of the file, add a {\tt \#include} directive to include
+ {\tt vgraph\_\lbt separate\_\lbt xy.h}.
+ 
+ If the method has parameters, create a {\tt vgraph\lbt separate\lbt
+-default\lbt xy} C union, basing on an existing one, and fill it with
++default\lbt xy} C union, based on an existing one, and fill it with
+ the default values of your method parameters.
+ 
+ In the {\tt vgraph\lbt separate\lbt st\lbt meth\lbt tab} method array,
+@@ -158,7 +158,7 @@ DOUBLE} and {\tt STRAT\lbt PARAM\lbt INT} parameters, points to the
+ string of available case letters for {\tt STRAT\lbt PARAM\lbt CASE}
+ parameters, points to the target string buffer for {\tt STRAT\lbt
+ PARAM\lbt STRING} parameters, and points to the relevant method
+-parsing table for for {\tt STRAT\lbt PARAM\lbt STRAT} parameters.
++parsing table for {\tt STRAT\lbt PARAM\lbt STRAT} parameters.
+ \item
+ Edit the makefile of the \libscotch\ source directory to enable the
+ compilation and linking of the method. Depending on \libscotch\
+diff --git a/doc/src/ptscotch/p_p.tex b/doc/src/ptscotch/p_p.tex
+index 413c8abc..bceddb44 100644
+--- a/doc/src/ptscotch/p_p.tex
++++ b/doc/src/ptscotch/p_p.tex
+@@ -84,7 +84,7 @@ process in the global communicator. Leads to parallel opening.
+ \iteme[{\tt \%-}]
+ Discarded, but leads to parallel opening. This sequence is mainly used to
+ instruct programs to open on every processor a file of identical
+-name. The opened files can be, according whether the given path leads
++name. The opened files can be, according to whether the given path leads
+ to a shared directory or to directories that are local to each
+ processor, either to the opening of multiple instances of the same
+ file, or to the opening of distinct files which may each have a
+@@ -101,7 +101,7 @@ opening of file ``{\tt brol}'' on the root processor only, filename
+ parallel opening of files called ``{\tt brol}'' on every processor,
+ and filename ``{\tt brol\%p-\%r}'' will lead to the opening of files
+ ``{\tt brol2-0}'' and ``{\tt brol2-1}'', respectively, on each of the
+-two processors on which which would run a program of the
++two processors on which would run a program of the
+ \ptscotch\ distribution.
+ 
+ \subsection{Using multi-threading}
+@@ -118,7 +118,7 @@ compiled with the flag ``\texttt{-DSCOTCH\_\lbt PTHREAD}'' set.
+ The behavior of the \libscotch\ and all the executables that rely on
+ it (including the \scotch\ standalone programs themselves) can be
+ modified dynamically by way of environment variables, which take
+-precedence over the compilation flags with same purpose.
++precedence over the compilation flags with the same purpose.
+ \begin{itemize}
+ \item
+ \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
+@@ -145,7 +145,7 @@ in case only deterministic algorithms are used; when set to
+ 
+ Starting from version 5.0.6, \scotch\ allows users to provide and
+ retrieve data in compressed form. Since this feature requires that
+-the compression and decompression tasks run in the same time as data
++the compression and decompression tasks run at the same time as data
+ is read or written, it can only be done on systems which support
+ multi-threading (Posix threads) or multi-processing (by means of
+ {\tt fork} system calls).
+@@ -171,7 +171,7 @@ When the compressed format allows it, several files can be provided on
+ the same stream, and be uncompressed on the fly. For instance, the
+ command ``{\tt cat brol.grf.gz brol.xyz.gz | gout -.gz -.gz -Mn -
+ brol.iv}'' concatenates the topology and geometry data of some graph
+-{\tt brol} and feed them as a single compressed stream to the standard
++{\tt brol} and feeds them as a single compressed stream to the standard
+ input of program {\tt gout}, hence the ''{\tt -.gz}'' to indicate a
+ compressed standard stream.
+ 
+@@ -431,7 +431,7 @@ which the vertex belongs, or $-1$ if the column block to which the
+ vertex belongs is a root of the separator tree (there can be several
+ roots, if the graph is disconnected).
+ 
+-Combined to the column block mapping data produced by option {\tt -m},
++Combined with the column block mapping data produced by option {\tt -m},
+ the tree structure allows one to rebuild the separator tree.
+ \iteme[{\tt -V}]
+ Print the program version and copyright.
+@@ -462,7 +462,7 @@ Timing information.
+ 
+ The {\tt dgpart} program is the parallel graph partitioner. It is
+ in fact a shortcut for the {\tt dgmap} program, where the number of
+-parts is turned into a complete graph with same number of vertices
++parts is turned into a complete graph with the same number of vertices
+ which is passed to the static mapping routine.
+ 
+ Save for the {\it number\_of\_parts} parameter which replaces the {\it
+diff --git a/doc/src/scotch/s_c.tex b/doc/src/scotch/s_c.tex
+index 6a0445e2..9a018a7e 100644
+--- a/doc/src/scotch/s_c.tex
++++ b/doc/src/scotch/s_c.tex
+@@ -86,7 +86,7 @@ page~\pageref{sec-lib-arch-build-two} for further information.
+ For further information on the rationale and implementation of these
+ two features, please refer to~\cite{pellegrini:hal-01671156}.
+ 
+-Also,a new labeled tree-leaf architecture has been created, for nodes
++Also, a new labeled tree-leaf architecture has been created, for nodes
+ that label cores in non increasing order. See
+ Section~\ref{sec-file-target-algo},
+ page~\pageref{sec-file-target-algo} for the description of the
+@@ -114,7 +114,7 @@ page~\pageref{sec-lib-func-graphmapfixed}.
+ \\
+ 
+ The clustering capabilities of \scotch\ can be used more easily from
+-the command line and library calls~; see Section~\ref{sec-prog-gmap}
++the command line and library calls; see Section~\ref{sec-prog-gmap}
+ and Section~\ref{sec-lib-func-stratgraphclusterbuild}.
+ \\
+ 
+@@ -163,7 +163,7 @@ A new set of routines has been designed, to ease the use of the
+ \libscotch\ as a dynamic library. The \texttt{SCOTCH\_\lbt version}
+ routine returns the version, release and patch level numbers of the
+ library being used. The \texttt{SCOTCH\_\lbt *Alloc} routines,
+-which are only available in the C interface at the time being,
++which are only available in the C interface for the time being,
+ dynamically allocate storage space for the opaque API
+ \scotch\ structures, which frees application programs from the need
+ to be systematically recompiled because of possible changes of
+diff --git a/doc/src/scotch/s_d.tex b/doc/src/scotch/s_d.tex
+index 39d0c2ca..be7d0c4a 100644
+--- a/doc/src/scotch/s_d.tex
++++ b/doc/src/scotch/s_d.tex
+@@ -17,7 +17,7 @@ software license~\cite{cecill}, which is very similar to the GNU LGPL
+ license. Therefore, it is no longer distributed as a set of binaries,
+ but instead in the form of a source distribution, which can be
+ downloaded from the \scotch\ Inria GitLab repository at
+-\url{https://gitlab.inria.fr/scotch/scotch}~.
++\url{https://gitlab.inria.fr/scotch/scotch}.
+ \\
+ 
+ All \scotch\ users are welcome to send an e-mail to the author so that
+@@ -66,7 +66,7 @@ case of trouble.
+ The integer values handled by \scotch\ are based on the
+ {\tt SCOTCH\_\lbt Num} type, which equates by default to the {\tt int}
+ C type, corresponding to the {\tt INTEGER} Fortran type, both of which
+-being of machine word size. To coerce the length of the
++are of machine word size. To coerce the length of the
+ {\tt SCOTCH\_\lbt Num} integer type to 32 or 64 bits, one can use the
+ ``{\tt -DINTSIZE32}'' or ``{\tt -DINTSIZE64}'' flags, respectively, or
+ else use the ``{\tt -DINT=}'' definition, at compile time. For
+diff --git a/doc/src/scotch/s_e.tex b/doc/src/scotch/s_e.tex
+index 7bb2c0b6..3dd3f9ff 100644
+--- a/doc/src/scotch/s_e.tex
++++ b/doc/src/scotch/s_e.tex
+@@ -89,7 +89,7 @@ option, note the presence of the dummy input mapping file name
+ file name after it.
+ \item
+ Given the topology and geometry files \texttt{brol.grf} and
+-\texttt{brol.xyz} of a source graph, map the graph on a 8 by 8
++\texttt{brol.xyz} of a source graph, map the graph on an 8 by 8
+ bidimensional mesh and display the mapping result on a color screen by
+ means of the public-domain \texttt{ghostview} PostScript previewer.
+ \\
+@@ -135,7 +135,7 @@ gmap brol.grf - /tmp/brol.map}
+ 
+ \noi
+ Note how the two input streams of program \texttt{amk\_grf} (that is, the
+-de~Bruijn source graph and the five-elements vertex label list) are
++de~Bruijn source graph and the five-element vertex label list) are
+ concatenated into a single stream to be read from the standard input.
+ %% \item
+ %% Output the pattern of the adjacency matrix associated with graph
+@@ -180,7 +180,7 @@ Recompile a program that used \metis\ so that it uses \scotch\ instead.
+ \noi
+ Note that the ``\texttt{-lscotch\lbt metis}'' option must be placed before the
+ ``\texttt{-lmetis}'' one, so that routines that are redefined by \scotch\ are
+-selected instead of their \metis\ counterpart. When no other
++selected instead of their \metis\ counterparts. When no other
+ \metis\ routines than the ones redefined by \scotch\ are used, the
+ ``\texttt{-lmetis}'' option can be omitted. The ``\texttt{-I\$\{metisdir\}}''
+ option may be necessary to provide the path to the original \texttt{metis.h}
+diff --git a/doc/src/scotch/s_f.tex b/doc/src/scotch/s_f.tex
+index 71614df1..53eb602a 100644
+--- a/doc/src/scotch/s_f.tex
++++ b/doc/src/scotch/s_f.tex
+@@ -18,7 +18,7 @@ Although we may speak of ``lines'' when describing file formats,
+ text-formatting characters such as newlines or tabulations are not
+ mandatory, and are not taken into account when files are read.
+ They are only used to provide better readability and understanding.
+-Whenever numbers are used to label objects, and unless explicitely
++Whenever numbers are used to label objects, and unless explicitly
+ stated, \textbf{numberings always start from zero}, not one.
+ 
+ \subsection{Graph files}
+@@ -35,10 +35,10 @@ all of its adjacent arcs. Therefore, the overall number of edge data is
+ twice the number of edges.
+ \\
+ 
+-Since version \textsc{3.3} has been introduced a new file format, referred
++Since version \textsc{3.3}, a new file format has been introduced, referred
+ to as the ``new-style'' file format, which replaces the previous,
+ ``old-style'', file format. The two advantages of the new-style
+-format over its predecessor are its greater compacity, which results
++format over its predecessor are its greater compactness, which results
+ in shorter I/O times, and its ability to handle easily graphs output
+ by C or by Fortran programs.
+ 
+@@ -56,7 +56,7 @@ which is currently~\texttt{0}. The second line holds the number of
+ vertices of the graph (referred to as \texttt{vertnbr} in \libscotch; see
+ for instance Figure~\ref{fig-lib-graf-one},
+ page~\pageref{fig-lib-graf-one}, for a detailed example), followed by
+-its number of arcs (unappropriately called \texttt{edgenbr}, as it is in
++its number of arcs (inappropriately called \texttt{edgenbr}, as it is in
+ fact equal to twice the actual number of edges). The third line holds
+ two figures: the graph base index value (\texttt{baseval}), and a numeric
+ flag.
+@@ -70,8 +70,8 @@ while providing compatibility between them.
+ The numeric flag, similar to the one used by the \chaco\ graph
+ format~\cite{hele93c}, is made of three decimal digits.
+ A non-zero value in the units indicates that vertex weights are provided.
+-A non-zero value in the tenths indicates that edge weights are provided.
+-A non-zero value in the hundredths indicates that vertex labels are provided;
++A non-zero value in the tens indicates that edge weights are provided.
++A non-zero value in the hundreds indicates that vertex labels are provided;
+ if it is the case, vertices can be stored in any order in the file; else,
+ natural order is assumed, starting from the graph base index.
+ 
+@@ -86,7 +86,7 @@ neighbor list. If vertex labels are provided, vertices can also be
+ stored in any order in the file.
+ 
+ Figure~\ref{fig-file-sgraph} shows the contents of a graph file
+-modeling a cube with unity vertex and edge weights and base $0$.
++modeling a cube with unit vertex and edge weights and base $0$.
+ 
+ \begin{figure}[hbt]
+ \begin{center}
+@@ -165,15 +165,15 @@ $\mbox{\texttt{velmbas}} + \mbox{\texttt{velmnbr}} =
+ holds. Conversely, if $\mbox{\texttt{velm}}\-\mbox{\texttt{bas}}
+ > \mbox{\texttt{vnod}}\-\mbox{\texttt{bas}}$, then nodes have the
+ smallest indices, \texttt{vnodbas} is the base value of the underlying
+-graph, (that is, \texttt{baseval} = \texttt{vnodbas}), and
++graph (that is, \texttt{baseval} = \texttt{vnodbas}), and
+ $\mbox{\texttt{vnodbas}} + \mbox{\texttt{vnodnbr}} =
+ \mbox{\texttt{velmbas}}$ holds.
+ 
+ The numeric flag, similar to the one used by the \chaco\ graph
+ format~\cite{hele93c}, is made of three decimal digits.  A non-zero
+ value in the units indicates that vertex weights are provided.  A
+-non-zero value in the tenths indicates that edge weights are provided.
+-A non-zero value in the hundredths indicates that vertex labels are
++non-zero value in the tens indicates that edge weights are provided.
++A non-zero value in the hundreds indicates that vertex labels are
+ provided; if it is the case, and if
+ $\mbox{\texttt{velm}}\-\mbox{\texttt{bas}} <
+ \mbox{\texttt{vnod}}\-\mbox{\texttt{bas}}$
+@@ -195,7 +195,7 @@ $\min(\mbox{\texttt{velm}}\-\mbox{\texttt{bas}},
+ \texttt{baseval}, like for regular graphs).
+ 
+ For example, Figure~\ref{fig-file-smesh} shows the contents of the
+-mesh file modeling three square elements, with unity vertex and edge
++mesh file modeling three square elements, with unit vertex and edge
+ weights, elements defined before nodes, and numbering of the
+ underlying graph starting from $1$. In memory, the three elements are
+ labeled from $1$ to $3$, and the eight nodes are labeled from $4$ to
+@@ -267,7 +267,7 @@ but not two elements, nor two nodes, should have the same labels.
+ %\end{verbatim}
+ \end{minipage}
+ \end{center}
+-\caption{Mesh file representing three square elements, with unity
++\caption{Mesh file representing three square elements, with unit
+ vertex and edge weights. Elements are defined before nodes, and
+ numbering of the underlying graph starts from $1$. The left part of
+ the figure shows the mesh representation in memory, with consecutive
+@@ -348,7 +348,7 @@ of the source graph (however, the opposite is false).
+ 
+ For space and time saving issues, some classical homogeneous architectures
+ (2D and 3D meshes and tori, hypercubes, complete graphs, etc\@.) have been
+-algorithmically coded within the mapper itself by the means of built-in
++algorithmically coded within the mapper itself by means of built-in
+ functions.
+ Instead of containing the whole graph decomposition data, their target
+ files hold only a few values, used as parameters by the built-in functions.
+@@ -428,10 +428,10 @@ target architectures. Indeed, the distance matrix of the
+ ``\texttt{deco 0}'' format is quadratic in the number of target
+ vertices, which is not scalable and prevents users from representing
+ target architectures bigger than a few thousand vertices. In the
+-``\texttt{deco 2}'' architecture, distances are computed using in a
++``\texttt{deco 2}'' architecture, distances are computed using a
+ multilevel representation of the target graph, in the form of a family
+ of coarser graphs. Hence, the more distant the vertices are, the
+-coarsest is the graph to be used to estimate this
++coarser is the graph to be used to estimate this
+ distance~\cite{pellegrini:hal-01671156}. The vertices and edges of
+ these graphs encode their respective cost of traversal, which becomes
+ less accurate as coarser graphs are used.
+@@ -439,7 +439,7 @@ less accurate as coarser graphs are used.
+ \subsubsection{Algorithmically-coded architecture files}
+ \label{sec-file-target-algo}
+ 
+-Almost all algorithmically-coded architectures are defined with unity
++Almost all algorithmically-coded architectures are defined with unit
+ edge and vertex weights. They start with an abbreviation name of the
+ architecture, followed by parameters specific to the architecture. The
+ available built-in architecture definitions are listed below.
+@@ -509,7 +509,7 @@ ltleaf
+ a system with $32$ nodes of $2$ quad-core processors. Inter-node
+ communication costs $10$, inter-processor communication within the
+ same node costs $5$ and inter-core communication within the same
+-processor costs $1$. Within a $8$-core node, cores are labeled such
++processor costs $1$. Within an $8$-core node, cores are labeled such
+ that cores $0$, $2$, $4$ and $6$ are located on the first processor,
+ while cores $1$, $3$, $5$ and $7$ are located on the second processor.}
+ \label{fig-file-targetltleaf}
+diff --git a/doc/src/scotch/s_i.tex b/doc/src/scotch/s_i.tex
+index 5c76c440..918f2a83 100644
+--- a/doc/src/scotch/s_i.tex
++++ b/doc/src/scotch/s_i.tex
+@@ -281,7 +281,7 @@ as\\[-1.3em]
+ $\dexp \eqdef {\mexp \over \mdil}$ is smaller than $1$ when the mapper
+ succeeds in putting heavily intercommunicating processes closer to each other
+ than it does for lightly communicating processes; they are equal if all edges
+-have same weight.
++have the same weight.
+ 
+ \subsection{The Dual Recursive Bipartitioning algorithm}
+ \label{sec-algo-drb}
+@@ -324,11 +324,11 @@ Set_Of_Processes   P;
+ \noi
+ The association of a subdomain with every process defines a \emph{partial
+ mapping\/} of the process graph. As bipartitionings are performed,
+-the subdomain sizes decrease, up to give a complete mapping when all
++the subdomain sizes decrease, until they give a complete mapping when all
+ subdomains are of size~one.
+ \\
+ 
+-The above algorithm lies on the ability to define five main objects:
++The above algorithm relies on the ability to define five main objects:
+ \begin{itemize}
+ \item
+ a \emph{domain structure}, which represents a set of processors in the target
+@@ -526,8 +526,8 @@ optimization methods to refine the projected partitions at every
+ level, usually leads to a significant improvement in quality with
+ respect to methods operating only on the finest graph. By coarsening
+ the graphs, the multilevel algorithm broadens the scope of local
+-optimization algorithms: it makes possible for them to account for
+-topological structures of the original graph that would else be of a
++optimization algorithms: it makes it possible for them to account for
++topological structures of the original graph that would otherwise be of a
+ too high level for them to be encompassed in their local optimization
+ process.
+ \iteme[\textbf{Band}]\label{sec-algo-band}
+@@ -545,13 +545,13 @@ orders of magnitude. However, it was found that, in a multilevel
+ context, it also improves partition quality, by coercing partitions in
+ a problem space that derives from the one which was globally defined
+ at the coarsest level, thus preventing local optimization refinement
+-algorithms to be trapped in local optima of the finer
++algorithms from being trapped in local optima of the finer
+ graphs~\cite{chpe06a}.
+ \iteme[\textbf{Fiduccia-Mattheyses}]
+ This is a direct $k$-way version of the traditional Fiduccia-Mattheyses
+ heuristics used for computing bipartitions, that will be presented in
+ the next section. By default, boundary vertices can only be moved to
+-parts to which at least one of their neighbors belong.
++parts to which at least one of their neighbors belongs.
+ \iteme[\textbf{Diffusion}]
+ This is also a $k$-way version of an algorithm that has been first used
+ in the context of bipartitioning, and which will be presented in the
+@@ -621,7 +621,7 @@ imbalance as much as possible, while keeping the value of the communication
+ cost function as small as possible.
+ The vertex set is scanned in order of decreasing vertex weights, and vertices
+ are moved from one subdomain to the other if doing so reduces load imbalance.
+-When several vertices have same weight, the vertex whose swap
++When several vertices have the same weight, the vertex whose swap
+ decreases most the communication cost function is selected first.
+ This method is used in post-processing of other methods when load balance is
+ mandatory. For weighted graphs, the strict enforcement of load balance may
+@@ -868,13 +868,13 @@ The currently implemented graph separation methods are listed below.
+ \begin{itemize}
+ \iteme[\textbf{Fiduccia-Mattheyses}]
+ This is a vertex-oriented version of the original, edge-oriented,
+-Fiduccia-Mattheyses heuristics described in page~\pageref{sec-algo-fme}.
++Fiduccia-Mattheyses heuristics described on page~\pageref{sec-algo-fme}.
+ \iteme[\textbf{Greedy graph growing}]
+ This is a vertex-oriented version of the edge-oriented
+-greedy graph growing algorithm described in page~\pageref{sec-algo-ggge}.
++greedy graph growing algorithm described on page~\pageref{sec-algo-ggge}.
+ \iteme[\textbf{Multilevel}]
+ This is a vertex-oriented version of the edge-oriented
+-multilevel algorithm described in page~\pageref{sec-algo-mle}.
++multilevel algorithm described on page~\pageref{sec-algo-mle}.
+ \iteme[\textbf{Thinner}]
+ This greedy algorithm refines the current separator by removing all of
+ the exceeding vertices, that is, vertices that do not have neighbors
+diff --git a/doc/src/scotch/s_l.tex b/doc/src/scotch/s_l.tex
+index 26c2b1ea..31dc8d93 100644
+--- a/doc/src/scotch/s_l.tex
++++ b/doc/src/scotch/s_l.tex
+@@ -47,7 +47,7 @@ in the \libscotch\ distribution.
+ 
+ A \metis\ compatibility library, called {\tt lib\lbo scotch\lbo metis.a},
+ is also available. It allows users who were previously using
+-\metis\ in their software to take advantage of the efficieny of
++\metis\ in their software to take advantage of the efficiency of
+ \scotch\ without having to modify their code. The
+ services provided by this library are described in
+ Section~\ref{sec-lib-metis}.
+@@ -124,7 +124,7 @@ necessary.
+ 
+ For routines which read or write data using a {\tt FILE~*} stream
+ in C, the Fortran counterpart uses an {\tt INTEGER} parameter which
+-is the numer of the Unix file descriptor corresponding to the logical
++is the number of the Unix file descriptor corresponding to the logical
+ unit from which to read or write. In most Unix implementations of
+ Fortran, standard descriptors 0 for standard input (logical unit 5),
+ 1 for standard output (logical unit 6) and 2 for standard error are
+@@ -559,7 +559,7 @@ and vertex base values have been updated accordingly. Node adjacency
+ lists that could not fit in place have been added at the end of the edge
+ array, and some of the freed space has been re-used for new adjacency
+ lists. Element adjacency lists do not require moving in this case, as
+-all of the elements have the name number of nodes.}
++all of the elements have the same number of nodes.}
+ \label{fig-lib-mesh-three}
+ \end{figure}
+ 
+@@ -579,7 +579,7 @@ $2$, or $3$.
+ Array of coordinates. This is an array of double precision values
+ organized as an array of $(x)$, or $(x,y)$, or $(x,y,z)$ tuples,
+ according to $\mathtt{dimnnbr}$. Coordinates that are not used
+-(e.g. the $z$ coordinates for a bidimentional object) are not
++(e.g. the $z$ coordinates for a bidimensional object) are not
+ allocated. Therefore, the $x$ coordinate of some graph vertex $i$ is
+ located at $\mathtt{geomtab}\mbox{\tt [}(i - \mathtt{baseval}) *
+ \mathtt{dimnnbr}  + \mathtt{baseval}\mbox{\tt ]}$, its $y$ coordinate
+@@ -664,7 +664,7 @@ a complete example.
+ \centering\includegraphics[scale=0.47]{s_f_orb.eps}
+ \caption{Arrays resulting from the ordering by complete nested
+ dissection of a 4 by 3 grid based from $1$. Leftmost grid is the
+-original grid, and righmost grid is the reordered grid, with
++original grid, and rightmost grid is the reordered grid, with
+ separators shown and column block indices written in bold.}
+ % using strategy  n{sep=hf{bal=0},ole=s,ose=s}
+ \label{fig-lib-ord-block}
+@@ -764,7 +764,7 @@ Order nested dissection separators as cheaply as possible.
+ \subsubsection{Mapping strategy strings}
+ \label{sec-lib-format-strat-map}
+ 
+-At the time being, mapping methods only apply to graphs, as there is
++For the time being, mapping methods only apply to graphs, as there is
+ not yet a mesh mapping tool in the \scotch\ package.
+ 
+ Mapping strategies are made of methods, with optional parameters enclosed
+@@ -875,7 +875,7 @@ Set the strategy that is used to compute the mapping of the
+ coarsest graph, at the lowest level of the coarsening process.
+ \iteme[{\tt rat=}{\it rat}]
+ Set the threshold maximum coarsening ratio over which graphs are no longer
+-coarsened. The ratio of any given coarsening cannot be less that $0.5$
++coarsened. The ratio of any given coarsening cannot be less than $0.5$
+ (case of a perfect matching), and cannot be greater than $1.0$.
+ Coarsening stops when either the coarsening ratio is above the maximum
+ coarsening ratio, or the graph has fewer vertices than the minimum number of
+@@ -1145,7 +1145,7 @@ Set the strategy that is used to compute the partition of the
+ coarsest graph, at the lowest level of the coarsening process.
+ \iteme[{\tt rat=}{\it rat}]
+ Set the threshold maximum coarsening ratio over which graphs are no longer
+-coarsened. The ratio of any given coarsening cannot be less that $0.5$
++coarsened. The ratio of any given coarsening cannot be less than $0.5$
+ (case of a perfect matching), and cannot be greater than $1.0$.
+ Coarsening stops when either the coarsening ratio is above the maximum
+ coarsening ratio, or the graph has fewer vertices than the minimum number of
+@@ -1225,7 +1225,7 @@ Greedy-graph-growing method. This is a $k$-way version of the
+ original algorithm, in which parts are grown one after the
+ other. Consequently, depending on graph topology, this method is
+ likely to yield disconnected parts, with higher probability as the
+-number of part increases. This method has only one parameter.
++number of parts increases. This method has only one parameter.
+ \begin{itemize}
+ \iteme[{\tt pass=}{\it nbr}]
+ Set the number of runs performed by the algorithm.
+@@ -1244,7 +1244,7 @@ Set the strategy that is used to compute the partition of the
+ coarsest graph, at the lowest level of the coarsening process.
+ \iteme[{\tt rat=}{\it rat}]
+ Set the threshold maximum coarsening ratio over which graphs are no longer
+-coarsened. The ratio of any given coarsening cannot be less that $0.5$
++coarsened. The ratio of any given coarsening cannot be less than $0.5$
+ (case of a perfect matching), and cannot be greater than $1.0$.
+ Coarsening stops when either the coarsening ratio is above the maximum
+ coarsening ratio, or the graph has fewer vertices than the minimum number of
+@@ -1345,7 +1345,7 @@ The parameters of the blocking method are described below.
+ Set the minimum span of the resulting sub-blocks, in terms of column
+ weights. When the graph has no vertex weights (that is, all columns
+ have weight $1$), \texttt{cmin} represents the minimum number of
+-colums to be included within each sub-block.
++columns to be included within each sub-block.
+ For unweighted graphs, blocks larger than twice this minimum weight
+ are cut into sub-blocks of equal sizes (within one), having a number
+ of columns comprised between {\it wght} and $2${\it wght}. For
+@@ -1396,7 +1396,7 @@ constraint.
+ Maximum weight over which a column block will not amalgamate one of
+ its descendents in the elimination tree. This parameter is mainly
+ designed to provide an upper bound for block size in the context of
+-BLAS3 computations~; else, a huge value should be provided.
++BLAS3 computations; else, a huge value should be provided.
+ \iteme[{\tt frat=}{\it rat}]
+ Fill-in ratio over which some column block will not amalgamate
+ one of its descendents in the elimination tree. Typical values
+@@ -1416,7 +1416,7 @@ constraint.
+ Maximum weight over which a column block will not amalgamate one of
+ its descendents in the elimination tree. This parameter is mainly
+ designed to provide an upper bound for block size in the context of
+-BLAS3 computations~; else, a huge value should be provided.
++BLAS3 computations; else, a huge value should be provided.
+ \iteme[{\tt frat=}{\it rat}]
+ Fill-in ratio over which some column block will not amalgamate
+ one of its descendents in the elimination tree. Typical values
+@@ -1457,7 +1457,7 @@ Ordering strategy to apply to each of the connected components.
+ \iteme[{\tt s}]
+ Simple method. Vertices are ordered in their natural order. This
+ method is fast, and should be used to order separators if the number
+-of extra-diagonal blocks is not relevant~; else, the {\tt g} method
++of extra-diagonal blocks is not relevant; else, the {\tt g} method
+ should be preferred.
+ \iteme[{\tt v}]
+ Mesh-to-graph method. Available only for mesh ordering strategies.
+@@ -1580,7 +1580,7 @@ This method builds vertex separators from edge separators, by the
+ method proposed by Pothen and Fang~\cite{pofa90}, which uses a variant
+ of the Hopcroft and Karp algorithm due to Duff~\cite{duff81}. This
+ method is expensive and most often yields poorer results than direct
+-vertex-oriented methods such as the vertex vertex Greedy-graph-growing
++vertex-oriented methods such as the vertex Greedy-graph-growing
+ and the vertex Fiduccia-Mattheyses algorithms. The parameters of the
+ edge-separation method are listed below.
+ \begin{itemize}
+@@ -1651,7 +1651,7 @@ coarsest graph or mesh, at the lowest level of the coarsening process.
+ \iteme[{\tt rat=}{\it rat}]
+ Set the threshold maximum coarsening ratio over which graphs or meshes
+ are no longer coarsened. The ratio of any given coarsening cannot be
+-less that $0.5$ (case of a perfect matching), and cannot be greater
++less than $0.5$ (case of a perfect matching), and cannot be greater
+ than $1.0$. Coarsening stops when either the coarsening ratio is
+ above the maximum coarsening ratio, or the graph or mesh has fewer
+ node vertices than the minimum number of vertices allowed.
+@@ -2002,7 +2002,7 @@ Additional information may be obtained from the manual page of
+ decomposition-defined target architecture files from source graph
+ files, available at page~\pageref{sec-prog-amkgrf}.
+ 
+-At the time being, {\tt SCOTCH\_arch\lbt Build} is equivalent to {\tt
++For the time being, {\tt SCOTCH\_arch\lbt Build} is equivalent to {\tt
+ SCOTCH\_\lbt arch\lbt Build0}. In future releases, it is planned that
+ {\tt SCOTCH\_\lbt arch\lbt Build} will either behave as
+ {\tt SCOTCH\_\lbt arch\lbt Build0} or {\tt SCOTCH\_\lbt arch\lbt
+@@ -2193,7 +2193,7 @@ labeled, tree-shaped, hierarchical graph architecture with
+ $\sum_{i=0}^{\mathtt{levlnbr}-1}\mathtt{sizetab}\mbox{\tt [}i\mbox{\tt ]}$
+ processors. Level $0$ is the root of the tree. For each level $i$,
+ with $0 \leq i < \mathtt{levlnbr}$, $\mathtt{sizetab}\mbox{\tt [}i\mbox{\tt
+-]}$ is the number of childs at level $(i+1)$ of each node at level $i$,
++]}$ is the number of children at level $(i+1)$ of each node at level $i$,
+ and {\tt linktab[}$i${\tt ]} is the cost of communication between
+ processors the first common ancestor of which belongs to this
+ level. See Section~\ref{sec-file-target-algo},
+@@ -2373,7 +2373,7 @@ tree-shaped, hierarchical graph architecture with
+ $\sum_{i=0}^{\mathtt{levlnbr}-1}\mathtt{sizetab}{\tt [}i{\tt ]}$
+ processors. Level $0$ is the root of the tree. For each level $i$,
+ with $0 \leq i < \mathtt{levlnbr}$, {\tt sizetab[}$i${\tt
+-]} is the number of childs at level $(i+1)$ of each node at level $i$,
++]} is the number of children at level $(i+1)$ of each node at level $i$,
+ and {\tt linktab[}$i${\tt ]} is the cost of communication between
+ processors the first common ancestor of which belongs to this
+ level. See Section~\ref{sec-file-target-algo},
+@@ -2553,7 +2553,7 @@ respect to the variable-sized complete graph architecture is that the
+ cost of previously cut edges increases with the dimension of the
+ hypercube. Hence, when some vertices whose edges have been cut
+ previously, are placed in some part, their cut neighbors will tend to
+-be put in a same part as well, on the other branch of the recursive
++be put in the same part as well, on the other branch of the recursive
+ bipartitioning tree, therefore increasing cluster locality.
+ 
+ \progret
+@@ -2612,7 +2612,7 @@ scotchfarchdombipart ( & doubleprecision (*) & archdat, \\
+ The {\tt SCOTCH\_archDomBipart} function tries to split the domain
+ referred to by {\tt domnptr} into two disjoint subdomains referred to
+ by {\tt dom0ptr} and {\tt dom1ptr}, in the target architecture
+-referred to {\tt archptr}.
++referred to by {\tt archptr}.
+ 
+ \progret
+ 
+@@ -2641,7 +2641,7 @@ scotchfarchdomfrst ( & doubleprecision (*) & archdat, \\
+ 
+ The {\tt SCOTCH\_archDomFrst} function initializes the domain
+ structure referred to by {\tt domnptr} with the biggest domain
+-of the target architecture referred to {\tt archptr}, that is, the
++of the target architecture referred to by {\tt archptr}, that is, the
+ domain that contains all terminal domains.
+ 
+ \progret
+@@ -2725,7 +2725,7 @@ scotchfarchdomterm ( & doubleprecision (*) & archdat, \\
+ The {\tt SCOTCH\_archDomTerm} function initializes the domain
+ structure referred to by {\tt domnptr} to correspond to the
+ terminal domain of index {\tt domnnum} in the target architecture
+-referred to {\tt archptr}.
++referred to by {\tt archptr}.
+ 
+ Applying the {\tt arch\lbt Dom\lbt Num} function to this domain
+ yields back {\tt domnnum}.
+@@ -2887,7 +2887,7 @@ according to the given base value, and returns the old base value.
+ This routine is a helper for applications that do not handle base
+ values properly.
+ 
+-In Fortan, the old base value is returned in the third parameter of
++In Fortran, the old base value is returned in the third parameter of
+ the function call.
+ 
+ \progret
+@@ -2965,7 +2965,7 @@ SCOTCH\_\lbt Graph} structure. Therefore, great care should be taken
+ not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
+ graph\lbo Build} as long as the graph structure is in use. Every
+ update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
+-graph\lbo Free}, to free internal graph structures, and eventually
++graph\lbo Free}, to free internal graph structures, and possibly
+ followed by a new call to {\tt SCOTCH\_\lbt graph\lbo Build} to
+ re-build these internal structures so as to be able to use the new
+ graph.
+@@ -3001,7 +3001,7 @@ scotchfgraphcheck ( & doubleprecision (*) & grafdat, \\
+ The {\tt SCOTCH\_graphCheck} routine checks the consistency of the
+ given {\tt SCOTCH\_\lbt Graph} structure. It can be used in client
+ applications to determine if a graph that has been created from
+-used-generated data by means of the {\tt SCOTCH\_\lbt graph\lbt Build}
++user-generated data by means of the {\tt SCOTCH\_\lbt graph\lbt Build}
+ routine is consistent, prior to calling any other routines of the
+ \libscotch\ library.
+ 
+@@ -3250,7 +3250,7 @@ Like for partition arrays, color values are \textit{not} based: color
+ values range from $0$ to $(\mathtt{colonbr} - 1)$.
+ 
+ The flag value {\tt flagval} is currently not used. It may be used in
+-the future to select a coloring method. At the time being, a value of
++the future to select a coloring method. For the time being, a value of
+ $0$ should be provided.
+ 
+ \progret
+@@ -3844,7 +3844,7 @@ some ratio, etc. If graph mapping is performed using a variable-sized
+ architecture and a classical mapping strategy, recursive
+ bipartitioning will halt only when the load imbalance criterion allows
+ for one of the bipartitioned parts to be empty (that is, most often,
+-parts contains a single vertex).
++parts contain a single vertex).
+ 
+ \progret
+ 
+@@ -4398,7 +4398,7 @@ such as MPI, in which process ranks start from $0$.
+ \progret
+ 
+ {\tt SCOTCH\_graphRepartFixed} returns $0$ if the graph partition has
+-has been successfully computed, and $1$ else. In this last case, the
++been successfully computed, and $1$ else. In this last case, the
+ {\tt parttab} array may however have been partially or completely
+ filled, with some $-1$'s removed, but its contents are not
+ significant.
+@@ -4716,7 +4716,7 @@ to by {\tt mappptr}, using the mapping strategy pointed to
+ by {\tt stratptr}, and accounting for migration costs computed
+ based on the already computed partition pointed to by
+ {\tt mapoptr}. This partition should have been created from the same
+-graph and target architecture as the one pointer to by {\tt mappptr}.
++graph and target architecture as the one pointed to by {\tt mappptr}.
+ 
+ With every source graph vertex is associated an individual integer
+ migration cost, stored in the {\tt vmlotab} array. These costs are
+@@ -4772,7 +4772,7 @@ to by {\tt mappptr}, using the mapping strategy pointed to
+ by {\tt stratptr}, and accounting for migration costs computed
+ based on the already computed partition pointed to by
+ {\tt mapoptr}. This partition should have been created from the same
+-graph and target architecture as the one pointer to by {\tt mappptr}.
++graph and target architecture as the one pointed to by {\tt mappptr}.
+ 
+ The partition array of the mapping pointed to by {\tt mappptr} must
+ have been filled in advance by the user, with data indicating whether
+@@ -4884,7 +4884,7 @@ This routine allows users to save plain partition arrays rather than
+ opaque mapping structures, as routine \texttt{SCOTCH\_\lbt graph\lbt
+ Map\lbt Save} does.
+ 
+-Upon completion, the produced mapping file contain the indices of the
++Upon completion, the produced mapping file contains the indices of the
+ parts to which vertices belong according to the given part array. If
+ the source graph has vertex labels attached to its vertices, mapping
+ indices in the output stream are replaced by the vertex labels.
+@@ -4953,7 +4953,7 @@ have the same effect.
+ On return, {\tt permtab} holds the direct permutation of the unknowns,
+ that is, vertex $i$ of the original graph has index {\tt permtab[$i$]}
+ in the reordered graph, while {\tt peritab} holds the inverse
+-permutation, that is, vertex $i$ in the reordered graph had index {\tt
++permutation, that is, vertex $i$ in the reordered graph has index {\tt
+ peritab[$i$]} in the original graph. All of these indices are numbered
+ according to the base value of the source graph: permutation indices
+ are numbered from {\tt baseval} to
+@@ -5091,7 +5091,7 @@ On return, the ordering structure holds a block ordering of the
+ induced subgraph (see section~\ref{sec-lib-type-ordering} for a
+ description of the ordering fields). To compute this ordering, graph
+ ordering methods such as the minimum degree and minimum fill methods
+-will base on the original degree of the induced graph vertices, their
++will be based on the original degree of the induced graph vertices, their
+ non-induced neighbors being considered as halo vertices (see
+ Section~\ref{sec-algo-nested-hybrid} for more information on halo
+ vertices).
+@@ -5100,7 +5100,7 @@ Because an ordering always refers to the full graph, the ordering
+ computed by {\tt SCOTCH\_\lbt graph\lbt Order\lbt Compute\lbt List} is
+ divided into two distinct parts: the induced graph vertices are ordered
+ by applying to the induced graph the strategy provided by the {\tt
+-stratptr} parameter, while non-induced vertex are ordered
++stratptr} parameter, while non-induced vertices are ordered
+ consecutively with the highest available indices. Consequently, the
+ permuted indices of induced vertices range from {\tt baseval} to
+ $(\mathtt{listnbr} + \mathtt{baseval} - 1)$, while the permuted
+@@ -5200,7 +5200,7 @@ The {\tt SCOTCH\_\lbt graph\lbt Order\lbt Init} routine should be the
+ first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
+ structure for ordering graphs. When the ordering structure is no
+ longer of use, the {\tt SCOTCH\_\lbt graph\lbt Order\lbt Exit}
+-function must be called, in order to to free its internal structures.
++function must be called, in order to free its internal structures.
+ 
+ \progret
+ 
+@@ -5469,7 +5469,7 @@ SCOTCH\_\lbt Mesh} structure. Therefore, great care should be taken
+ not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
+ mesh\lbo Build} as long as the mesh structure is in use. Every
+ update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
+-mesh\lbo Exit}, to free internal mesh structures, and eventually
++mesh\lbo Exit}, to free internal mesh structures, and possibly
+ followed by a new call to {\tt SCOTCH\_\lbt mesh\lbo Build} to
+ re-build these internal structures so as to be able to use the new
+ mesh.
+@@ -5571,7 +5571,7 @@ taken not to modify the contents of the arrays passed to
+ \texttt{SCOTCH\_\lbt mesh\lbo Build\lbt Elem} as long as the mesh
+ structure is in use. Every update of the arrays should be preceded by
+ a call to \texttt{SCOTCH\_\lbt mesh\lbo Exit}, to free internal mesh
+-structures, and eventually followed by a new call to
++structures, and possibly followed by a new call to
+ \texttt{SCOTCH\_\lbt mesh\lbo Build\lbt Elem} to re-build these
+ internal structures so as to be able to use the new mesh.
+ 
+@@ -5607,7 +5607,7 @@ scotchfmeshcheck ( & doubleprecision (*) & meshdat, \\
+ The {\tt SCOTCH\_meshCheck} routine checks the consistency of the
+ given {\tt SCOTCH\_\lbt Mesh} structure. It can be used in client
+ applications to determine if a mesh that has been created from
+-used-generated data by means of the {\tt SCOTCH\_\lbt mesh\lbt Build}
++user-generated data by means of the {\tt SCOTCH\_\lbt mesh\lbt Build}
+ routine is consistent, prior to calling any other routines of the
+ \libscotch\ library.
+ 
+@@ -5874,7 +5874,7 @@ source mesh description available from stream {\tt stream} in the
+ \scotch\ mesh format (see section~\ref{sec-file-smesh}).
+ 
+ To ease the handling of source mesh files by programs written in C as
+-well as in Fortran, The base value of the mesh to read can be set
++well as in Fortran, the base value of the mesh to read can be set
+ to {\tt 0} or {\tt 1}, by setting the {\tt baseval} parameter to the
+ proper value. A value of {\tt -1} indicates that the mesh base should
+ be the same as the one provided in the mesh description that is read
+@@ -6277,7 +6277,7 @@ The {\tt SCOTCH\_\lbt mesh\lbt Order\lbt Init} routine should be the
+ first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
+ structure for ordering meshes. When the ordering structure is no
+ longer of use, the {\tt SCOTCH\_\lbt mesh\lbt Order\lbt Exit}
+-function must be called, in order to to free its internal structures.
++function must be called, in order to free its internal structures.
+ 
+ \progret
+ 
+@@ -6922,7 +6922,7 @@ description of the available flags.
+ 
+ \progret
+ 
+-{\tt SCOTCH\_stratMesdOrderBuild} returns $0$ if the strategy string
++{\tt SCOTCH\_stratMeshOrderBuild} returns $0$ if the strategy string
+ has been successfully set, and $1$ else.
+ \end{itemize}
+ 
+@@ -7631,7 +7631,7 @@ DETERMINISTIC} set, this random number generator is initialized with
+ a prescribed, default seed. In this case, any two runs of the same
+ sequence of \libscotch\ routines will yield the same result. The
+ first flag will be sufficient when \scotch\ is run on a single thread,
+-while he second one is necessary when \scotch\ is run on several
++while the second one is necessary when \scotch\ is run on several
+ threads, because multi-threaded versions of the \libscotch\ routines
+ may rely by default on non-deterministic algorithms that are not only
+ sensitive to the pseudo-random sequence but also to system artifacts
+@@ -7643,7 +7643,7 @@ different solution spaces. The \texttt{SCOTCH\_\lbt random\lbt Proc}
+ routine allows the user to set an instance (processor) number that
+ will be used to parametrize the random seed, hence providing different
+ pseudo-random sequences for each instance number. However, when any of
+-the two aforementioned compilation flags have been set, these sequence
++the two aforementioned compilation flags have been set, these sequences
+ will still be deterministic: two runs of a sequence of
+ \libscotch\ routines taking place after a call to \texttt{SCOTCH\_\lbt
+ random\lbt Reset} will always yield the same results.
+@@ -7653,7 +7653,7 @@ In the case where the user wants to run concurrently
+ determinism cannot be ensured using the global pseudo-random
+ generator, because of the non-determinism in the way concurrent
+ routines retrieve the values of the pseudo-random sequence. Moreover,
+-because the global pseudo-number generator is not protected against
++because the global pseudo-random number generator is not protected against
+ race conditions, calling it concurrently from several threads may
+ yield unpredictable results. Hence, in this case, users should use a
+ different \texttt{SCOTCH\_\lbt Context} for each master thread, that
+@@ -7744,8 +7744,8 @@ The {\tt SCOTCH\_randomSeed} routine sets to {\tt seedval} the
+ seed of the global pseudo-random generator used by default by
+ some \scotch\ algorithms. All subsequent calls to {\tt SCOTCH\_\lbt
+ random\lbt Reset} will use this value to reset the pseudo-random
+-generator. In he case when no random seed is defined by the user, then
+-depending whether \scotch\ has been compiled with any of the flags
++generator. In the case when no random seed is defined by the user, then
++depending on whether \scotch\ has been compiled with any of the flags
+ {\tt COMMON\_\lbt RANDOM\_\lbt FIXED\_\lbt SEED} or {\tt SCOTCH\_\lbt
+ DETERMINISTIC} set or not, either the same pseudo-random seed will be
+ always used, or a situation-dependent seed will be used,
+@@ -7786,7 +7786,7 @@ graph or mesh at the same time, by calling concurrently
+ \texttt{SCOTCH\_\lbt Context} objects are necessary.
+ 
+ A \texttt{SCOTCH\_\lbt Context} is a data structure that encapsulates
+-an environment execution for the routines of the
++an execution environment for the routines of the
+ \libscotch\ library. Essentially, it contains the set of threads that
+ will be used for performing computations, a private, independent
+ pseudo-random number generator, and a set of flags and option values
+@@ -7981,7 +7981,7 @@ scotchfcontextrandomclone ( & doubleprecision (*) & contdat, \\
+ The \texttt{SCOTCH\_contextRandomClone} routine clones into the given
+ context the current state of the global pseudo-random generator. It
+ allows the user to run concurrently several routines of the
+-\libscotch\ library in a reproducibile way, since the cloned
++\libscotch\ library in a reproducible way, since the cloned
+ generators within two different contexts can be parametrized
+ independently.
+ 
+@@ -8166,7 +8166,7 @@ the master thread has completed setting-up the context structure.
+ 
+ Each thread provides \texttt{thrdnum}, its rank within the thread
+ pool; it must be $0$ for the master thread. On success, only the
+-master thread returns immediatly from the routine; all slave threads
++master thread returns immediately from the routine; all slave threads
+ are captured within the context and put to sleep. The master thread
+ can then bind the context to a \scotch\ object (see
+ \texttt{SCOTCH\_\lbt context\lbt Bind\lbt Graph} and
+@@ -8227,7 +8227,7 @@ detrimental to memory locality if threads are not always executed on
+ the same core). The conversion from logical core numbers to physical
+ core numbers depends on the platform features selected at compile
+ time, e.g., ``\texttt{-DCOMMON\_\lbt PTHREAD\_\lbt AFFINITY\_\lbt
+-LINUX}'' (which binds theads to logical cores without accounting
++LINUX}'' (which binds threads to logical cores without accounting
+ for hardware locality) or ``\texttt{-DCOMMON\_\lbt PTHREAD\_\lbt
+ AFFINITY\_\lbt HWLOC}''. When no affinity module is defined at compile
+ time, threads are left unbound.
+@@ -8374,7 +8374,7 @@ scotchfmemcur ( & integer*{\it idx} & memcur) \\
+ When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
+ TRACE} flag set, the {\tt SCOTCH\_memCur} routine returns the amount
+ of memory, in bytes, that is currently allocated by \scotch\ on the
+-current processing element, either by itself or on the behalf of the
++current processing element, either by itself or on behalf of the
+ user. Else, the routine returns {\tt -1}.
+ 
+ The returned figure does not account for the memory that has been
+@@ -8422,7 +8422,7 @@ considered as properly released by memory accounting routines
+ and segmentation errors would happen when the
+ {\tt COMMON\_\lbt MEMORY\_\lbt CHECK} compile flag is set.
+ 
+-On the opposite, if the user has allocated memory by himself according
++Conversely, if the user has allocated memory by himself according
+ to the size information provided by the {\tt SCOTCH\_\lbt *\lbt
+ Sizeof} routines, it is his responsibility to free this memory using
+ the corresponding memory freeing routine of his environment.
+@@ -8447,7 +8447,7 @@ scotchfmemmax ( & integer*{\it idx} & memcur) \\
+ When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
+ TRACE} flag set, the {\tt SCOTCH\_memMax} routine returns the maximum
+ amount of memory, in bytes, ever allocated by \scotch\ on the current
+-processing element, either by itself or on the behalf of the
++processing element, either by itself or on behalf of the
+ user. Else, the routine returns {\tt -1}.
+ 
+ The returned figure does not account for the memory that has been
+@@ -8530,7 +8530,7 @@ The \metis\ compatibility library provides stubs which redirect some
+ calls to \metis\ routines to the corresponding \scotch\ counterparts.
+ In order to use this feature, the only thing to do is to re-link the
+ existing software with the {\tt lib\lbo scotch\lbo metis} library, and
+-eventually with the original \metis\ library if the software uses
++possibly with the original \metis\ library if the software uses
+ \metis\ routines which do not need to have \scotch\ equivalents, such
+ as graph transformation routines.
+ In that latter case, the ``{\tt -lscotch\lbt metis}'' argument must be
+@@ -8885,7 +8885,7 @@ NUMBERING]}. It is the only option supported by \scotch.
+ The {\tt part} array has the same meaning as the {\tt parttab} array
+ of \scotch.
+ 
+-Since \scotch\ does not have methods for explicitely reducing the
++Since \scotch\ does not have methods for explicitly reducing the
+ communication volume according to the metric of {\tt METIS\_\lbo
+ Part\lbo Graph\lbo VKway}, this routine creates a temporary
+ edge weight array such that each edge $(u,v)$ receives a weight
+diff --git a/doc/src/scotch/s_n.tex b/doc/src/scotch/s_n.tex
+index 6b0326c5..fd9ac1c0 100644
+--- a/doc/src/scotch/s_n.tex
++++ b/doc/src/scotch/s_n.tex
+@@ -99,14 +99,14 @@ Please proceed as explained below.
+ Write the code of the method itself. First, choose a free two-letter
+ code to describe your method, say ``xy''. In the {\tt libscotch}
+ source directory, create files {\tt vgraph\_\lbt separate\_\lbt xy.c}
+-and {\tt vgraph\_\lbt separate\_\lbt xy.h}, basing on existing
++and {\tt vgraph\_\lbt separate\_\lbt xy.h}, based on existing
+ files such as {\tt vgraph\_\lbt separate\_\lbt gg.c} and {\tt
+ vgraph\_\lbt separate\_\lbt gg.h}, for instance.
+ 
+ If the method is complex, it can be split across several other files,
+ which will be named {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt first\lbt
+ module\lbt name.c}, {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt second\lbt
+-module\lbt name.c}, eventually with matching header files.
++module\lbt name.c}, possibly with matching header files.
+ 
+ If the method has parameters, create a structure called {\tt
+ Vgraph\lbt Separate\lbt Xy\lbt Param}, which contains fields of
+@@ -122,7 +122,7 @@ what all of its parameters mean.
+ 
+ At the end of your method, always call, when the {\tt SCOTCH\_\lbt
+ DEBUG\_\lbt VGRAPH2} debug flag is set, the {\tt vgraph\lbt Check}
+-routine, to avoid the spreading of eventual bugs to other parts of
++routine, to avoid the spreading of possible bugs to other parts of
+ the \libscotch\ library.
+ \item
+ Add the method to the parser tables. The files to update are
+@@ -139,7 +139,7 @@ In the top of the file, add a {\tt \#include} directive to include
+ {\tt vgraph\_\lbt separate\_\lbt xy.h}.
+ 
+ If the method has parameters, create a {\tt vgraph\lbt separate\lbt
+-default\lbt xy} C union, basing on an existing one, and fill it with
++default\lbt xy} C union, based on an existing one, and fill it with
+ the default values of your method parameters.
+ 
+ In the {\tt vgraph\lbt separate\lbt st\lbt meth\lbt tab} method array,
+diff --git a/doc/src/scotch/s_p.tex b/doc/src/scotch/s_p.tex
+index 6ee68b2b..8afc3df3 100644
+--- a/doc/src/scotch/s_p.tex
++++ b/doc/src/scotch/s_p.tex
+@@ -14,14 +14,14 @@
+ The programs of the \scotch\ project belong to five distinct classes.
+ \begin{itemize}
+ \item
+-Graph handling programs, the names of which begin in ``\texttt{g}'',
++Graph handling programs, the names of which begin with ``\texttt{g}'',
+ that serve to build and test source graphs.
+ \item
+-Mesh handling programs, the names of which begin in ``\texttt{m}'',
++Mesh handling programs, the names of which begin with ``\texttt{m}'',
+ that serve to build and test source meshes.
+ \item
+ Target architecture handling programs, the names of which begin
+-in ``\texttt{a}'', that allow the user to build and test decomposition-defined
++with ``\texttt{a}'', that allow the user to build and test decomposition-defined
+ target files, and especially to turn a source graph file into a target file.
+ \item
+ The mapping and ordering programs themselves.
+@@ -85,7 +85,7 @@ compiled with the flag ``\texttt{-DSCOTCH\_\lbt PTHREAD}'' set.
+ The behavior of the \libscotch\ and all the executables that rely on
+ it (including the \scotch\ standalone programs themselves) can be
+ modified dynamically by way of environment variables, which take
+-precedence over the compilation flags with same purpose.
++precedence over the compilation flags with the same purpose.
+ \begin{itemize}
+ \item
+ \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
+@@ -112,7 +112,7 @@ in case only deterministic algorithms are used; when set to
+ 
+ Starting from version {\sc 5.0.6}, \scotch\ allows users to provide
+ and retrieve data in compressed form. Since this feature requires that
+-the compression and decompression tasks run in the same time as data
++the compression and decompression tasks run at the same time as data
+ is read or written, it can only be done on systems which support
+ multi-threading (Posix threads) or multi-processing (by means of
+ \texttt{fork} system calls).
+@@ -138,7 +138,7 @@ When the compressed format allows it, several files can be provided on
+ the same stream, and be uncompressed on the fly. For instance, the
+ command ``\texttt{cat brol.grf.gz brol.xyz.gz | gout -.gz -.gz -Mn -
+ brol.iv}'' concatenates the topology and geometry data of some graph
+-\texttt{brol} and feed them as a single compressed stream to the standard
++\texttt{brol} and feeds them as a single compressed stream to the standard
+ input of program \texttt{gout}, hence the ''\texttt{-.gz}'' to indicate a
+ compressed standard stream.
+ 
+@@ -212,7 +212,7 @@ Vertex $(l,m)$ of $\CCC(dim)$, with $0 \leq l < dim$ and $0 \leq m < 2^{dim}$,
+ is linked to vertices $((l-1) \bmod dim, m)$, $((l+1) \bmod dim,m)$, and
+ $(l, m \oplus 2^l)$, and is labeled $l\times 2^{dim} + m$. $\oplus$ denotes
+ the bitwise exclusive-or binary operator, and $a \bmod b$ the integer
+-remainder of the euclidian division of $a$ by $b$.
++remainder of the Euclidean division of $a$ by $b$.
+ \\
+ 
+ \noi
+@@ -257,7 +257,7 @@ possible (see Figure~\ref{fig-biparch}).
+ \includegraphics[scale=0.25]{s_f_do1.ps}
+ \hfill\ \\
+ {\bf a.} Construction of a partition with $13$ vertices (in black)
+-on a $8\times 8$ bidimensional mesh architecture.
++on an $8\times 8$ bidimensional mesh architecture.
+ }\ \hfill\
+ \parbox[t]{5.8cm}{
+ \hfill
+@@ -389,10 +389,10 @@ The program \texttt{gcv} is the source graph converter. It takes on input a grap
+ file of the format specified with the \texttt{-i} option, and outputs its
+ equivalent in the format specified with the \texttt{-o} option, along with its
+ associated geometry file whenever geometry data is available.
+-At the time being, it accepts four input formats: the Matrix Market
++For the time being, it accepts four input formats: the Matrix Market
+ format~\cite{bopore96}, the Harwell-Boeing collection
+ format~\cite{dugrle92}, the \textsc{Chaco}/\metis\ graph
+-format~\cite{hele93c}, and the \scotch\ format.  Three output format
++format~\cite{hele93c}, and the \scotch\ format.  Three output formats
+ are available: the Matrix Market format, the {\sc Chaco}/\metis\ graph
+ format and the \scotch\ source graph and geometry data format.
+ \progopt
+@@ -458,7 +458,7 @@ communication cost function $f_C$ is minimized.
+ 
+ The program \texttt{gpart} is the graph partitioner. It uses a
+ partitioning strategy to split a source graph into the prescribed
+-number of parts, using vertex or edge separators, depending whether
++number of parts, using vertex or edge separators, depending on whether
+ the \texttt{-o} option is set or not.
+ 
+ The implemented mapping methods mainly derive from graph theory.  In
+@@ -527,7 +527,7 @@ single-threaded context.
+ \iteme[\texttt{r}]
+ Use a variable random seed for each run. Opposite of '\texttt{f}'.
+ \iteme[\texttt{u}]
+-Allow for undeterministic behavior across multiple runs. May result in
++Allow for non-deterministic behavior across multiple runs. May result in
+ faster execution in a multi-threaded context. Opposite of '\texttt{d}'.
+ \end{itemize}
+ \iteme[\texttt{-c}{\it flags}]
+@@ -594,7 +594,7 @@ switches. For a detailed description of the data displayed, please
+ refer to the manual page of \texttt{gmtst} below.
+ \begin{itemize}
+ \iteme[\texttt{m}]
+-Mapping or partitioning information, depending whether the \texttt{-o}
++Mapping or partitioning information, depending on whether the \texttt{-o}
+ option has been set or not.
+ \iteme[\texttt{s}]
+ Strategy information. This parameter displays the mapping
+@@ -666,7 +666,7 @@ the decimal value of their binary representation.
+ \iteme[\texttt{-b}{\it base\_value}]
+ Set the base value of the produced graph.
+ \iteme[\texttt{-e}]
+-Build a 8-neighbor grid rather than a 4-neighbor grid (for \texttt{gmk\_m2} only).
++Build an 8-neighbor grid rather than a 4-neighbor grid (for \texttt{gmk\_m2} only).
+ \iteme[\texttt{-g}{\it output\_geometry\_file}]
+ Output graph geometry to file {\it output\_geometry\_file}
+ (for \texttt{gmk\_m}* only).
+@@ -745,7 +745,7 @@ have the same weight.
+ The remaining lines form a distance histogram, which shows the amount of
+ communication load that involves processors located at increasing distances.
+ 
+-\texttt{gmtst} allows the testing of cross-architecture mappings. By inputing it
++\texttt{gmtst} allows the testing of cross-architecture mappings. By inputting it
+ a target architecture different from the one that has been used to compute the
+ mapping, but with compatible vertex labels, one can see what the mapping
+ would yield on this new target architecture.
+@@ -818,7 +818,7 @@ single-threaded context.
+ \iteme[\texttt{r}]
+ Use a variable random seed for each run. Opposite of '\texttt{f}'.
+ \iteme[\texttt{u}]
+-Allow for undeterministic behavior across multiple runs. May result in
++Allow for non-deterministic behavior across multiple runs. May result in
+ faster execution in a multi-threaded context. Opposite of '\texttt{d}'.
+ \end{itemize}
+ \iteme[\texttt{-c}{\it flags}]
+@@ -936,7 +936,7 @@ Print the program version and copyright.
+ The \texttt{gout} program is the graph, matrix, and mapping viewer program. It
+ takes on input a source graph, its geometry file, and optionally a mapping
+ result file, and produces a file suitable for display.
+-At the time being, \texttt{gout} can generate plain and encapsulated PostScript
++For the time being, \texttt{gout} can generate plain and encapsulated PostScript
+ files for the display of adjacency matrix patterns and the
+ display of planar graphs (although tridimensional objects
+ can be displayed by means of isometric projection, the display of
+@@ -983,7 +983,7 @@ can be restricted to a subgraph of the original graph.
+ \hfill\ \\
+ {\bf c.} Mapping result displayed on another subgraph of $\MD(4,4)$.
+ }\hfill\
+-\caption{PostScript diplay of a single mapping file with different
++\caption{PostScript display of a single mapping file with different
+          subgraphs of the same source graph. Vertices covered with disks
+          of the same color are mapped onto the same processor.}
+ \label{fig-out-ps}
+@@ -1175,7 +1175,7 @@ The program \texttt{mcv} is the source mesh converter. It takes on input a mesh
+ file of the format specified with the \texttt{-i} option, and outputs its
+ equivalent in the format specified with the \texttt{-o} option, along with its
+ associated geometry file whenever geometrical data is available.
+-At the time being, it only accepts one external input format: the
++For the time being, it only accepts one external input format: the
+ Harwell-Boeing format~\cite{dugrle92}, for square elemental matrices only.
+ The only output format to date is the \scotch\ source mesh and
+ geometry data format.

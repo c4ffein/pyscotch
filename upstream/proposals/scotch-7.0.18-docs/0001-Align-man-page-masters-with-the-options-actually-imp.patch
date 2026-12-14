@@ -1,0 +1,924 @@
+From 73bcc699ec36b795e3350019a631b527bd9ba374 Mon Sep 17 00:00:00 2001
+From: c4ffein <c4ffein@gmail.com>
+Date: Thu, 10 Dec 2026 19:37:43 +0000
+Subject: [PATCH 1/5] Align man page masters with the options actually
+ implemented
+
+Compare every man/man1/*.1.txt master with the option parsing code of
+the corresponding program in src/scotch and with the user's guides.
+
+Missing options and parameters, now documented:
+- dgmap/dgpart: -C, -s, -va;
+- dgord: -b, -C, -va;
+- gmap/gpart: -C, -cr, -f, -o, -ro, -rr, -rv, -s;
+- gord: -C;
+- gmk_hy (gmk_m2, gmk_m3): -y; gmk_ub2: output file name;
+- gmk_msh: -d;
+- gmtst: -o;
+- gout: -ov (VTK) output type, which is the default one;
+- gcv: optional base value of the Matrix Market input format, and
+  default input format; mcv: default input format;
+- gscat: mandatory "nparts" parameter; -r is not available for gscat.
+
+Documented options which are not implemented, now removed:
+- gdump: -b (present in the usage string, but not parsed);
+- mord: -t (present in the usage string and in the user's guide,
+  but not parsed).
+
+Synopses:
+- amk_fft2, amk_m2, amk_p2, gmk_m2, gmk_m3, mmk_m2, mmk_m3: nest
+  optional positional parameters the way they are parsed, as a file
+  name can only be provided once all dimensions have been given.
+
+Wrong contents:
+- gotst: program was named "gomtst" in the NAME section;
+- dgtst: second example was the one of dgord;
+- gout, gmtst, gotst, mord: paragraph on compressed files named
+  another program;
+- gout: "-h" was listed twice; SEE ALSO referenced gout(1) itself;
+- gmk_m2: SEE ALSO referenced non-existing page gpart(1);
+- amk_ccc: amk_p2 builds a "cmpltw" architecture, not "wcmplt";
+- gmap: "23 mesh", size of "cmpltw", "ordering" for a partition;
+- gcv: rectangular Matrix Market matrices are rejected, not squared;
+- dgscat: LaTeX markup left in the text.
+
+Also fix typos and grammar ("explicitely", "base on", "Eventual
+logging information", "buiding", "a 8-neighbor", etc.), and update the
+txt2man -I flags in the Makefile for the new parameter names. The
+generated *.1 files are left untouched, to be regenerated.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ man/man1/Makefile      | 18 ++++++++---------
+ man/man1/acpl.1.txt    |  2 +-
+ man/man1/amk_ccc.1.txt | 12 +++++------
+ man/man1/dgmap.1.txt   | 27 ++++++++++++++++++++-----
+ man/man1/dgord.1.txt   | 22 +++++++++++++++++----
+ man/man1/dgscat.1.txt  | 17 +++++++++-------
+ man/man1/dgtst.1.txt   | 11 +++++------
+ man/man1/gcv.1.txt     | 19 ++++++++++--------
+ man/man1/gdump.1.txt   | 13 +++++-------
+ man/man1/gmap.1.txt    | 45 ++++++++++++++++++++++++++++++++++++------
+ man/man1/gmk_hy.1.txt  | 11 +++++++----
+ man/man1/gmk_m2.1.txt  | 10 +++++-----
+ man/man1/gmk_msh.1.txt |  7 ++++++-
+ man/man1/gmtst.1.txt   |  5 ++++-
+ man/man1/gord.1.txt    | 17 +++++++++++++---
+ man/man1/gotst.1.txt   |  7 ++++---
+ man/man1/gout.1.txt    | 18 ++++++++++++-----
+ man/man1/mcv.1.txt     |  7 ++++---
+ man/man1/mmk_m2.1.txt  |  6 +++---
+ man/man1/mord.1.txt    | 15 ++++----------
+ 20 files changed, 190 insertions(+), 99 deletions(-)
+
+diff --git a/man/man1/Makefile b/man/man1/Makefile
+index dcb13629..d1c9795d 100644
+--- a/man/man1/Makefile
++++ b/man/man1/Makefile
+@@ -90,13 +90,13 @@ atst.1		:	atst.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t atst < $(<) > $(@)
+ 
+ dgmap.1		:	dgmap.1.txt
+-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgmap -Bmpirun -Iopt -Ipnum -Ipwght -Istrat -Ival -Iverb < $(<) > $(@)
++			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgmap -Bmpirun -Iobj -Iopt -Ipnum -Ipwght -Istrat -Ival -Iverb < $(<) > $(@)
+ 
+ dgord.1		:	dgord.1.txt
+-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgord -Bmpirun -Imfile -Ipnum -Istrat -Itfile -Iverb < $(<) > $(@)
++			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgord -Bmpirun -Imfile -Iopt -Ipnum -Istrat -Itfile -Iverb < $(<) > $(@)
+ 
+ dgscat.1	:	dgscat.1.txt
+-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgscat '-B%r' -Bmpirun -Ipnum < $(<) > $(@)
++			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgscat '-B%r' -Bmpirun -Inbr -Inparts -Ipnum < $(<) > $(@)
+ 
+ dgtst.1		:	dgtst.1.txt
+ 			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgtst '-B%r' -Bmpirun -Ipnum < $(<) > $(@)
+@@ -105,13 +105,13 @@ gbase.1		:	gbase.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gbase < $(<) > $(@)
+ 
+ gcv.1		:	gcv.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gcv -Iifmt -Inum -Iofmt < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gcv -Ibase -Iifmt -Inum -Iofmt < $(<) > $(@)
+ 
+ gdump.1		:	gdump.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gdump -Iprefix -Isuffix -Ibase < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gdump -Iprefix -Isuffix < $(<) > $(@)
+ 
+ gmap.1		:	gmap.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmap -Bdeco -Idim -IdimX -IdimY -IdimZ -Ihgt -In0 -In1 -Inhgt-1 -Iopt -Ipwght -Istrat -Ival -Iverb -Iw0 -Iw1 -Iwdim-1 -Iwhgt-1 < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmap -Bdeco -Idim -IdimX -IdimY -IdimZ -Iffile -Ihgt -In0 -In1 -Inhgt-1 -Iobj -Iofile -Iopt -Ipwght -Istrat -Ival -Ivfile -Iverb -Iw0 -Iw1 -Iwdim-1 -Iwhgt-1 < $(<) > $(@)
+ 
+ gmk_hy.1	:	gmk_hy.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_hy -B gmk_ -Icfile < $(<) > $(@)
+@@ -120,13 +120,13 @@ gmk_m2.1	:	gmk_m2.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_m2 -B gmk_ -Icfile < $(<) > $(@)
+ 
+ gmk_msh.1	:	gmk_msh.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_msh -Igfile -Imfile < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_msh -Igfile -Imfile -Inoconbr < $(<) > $(@)
+ 
+ gmtst.1		:	gmtst.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmtst -Bcmplt -Inum < $(<) > $(@)
+ 
+ gord.1		:	gord.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gord -Imfile -Istrat -Itfile -Iverb < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gord -Imfile -Iopt -Istrat -Itfile -Iverb < $(<) > $(@)
+ 
+ gotst.1		:	gotst.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gotst < $(<) > $(@)
+@@ -144,7 +144,7 @@ mmk_m2.1	:	mmk_m2.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mmk_m2 -B mmk_ -Icfile < $(<) > $(@)
+ 
+ mord.1		:	mord.1.txt
+-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mord -Imfile -Istrat -Itfile -Iverb < $(<) > $(@)
++			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mord -Imfile -Istrat -Iverb < $(<) > $(@)
+ 
+ mtst.1		:	mtst.1.txt
+ 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mtst < $(<) > $(@)
+diff --git a/man/man1/acpl.1.txt b/man/man1/acpl.1.txt
+index eebc3944..3899d129 100644
+--- a/man/man1/acpl.1.txt
++++ b/man/man1/acpl.1.txt
+@@ -1,5 +1,5 @@
+ NAME
+-  acpl - compile a target architectures
++  acpl - compile a target architecture
+ 
+ SYNOPSIS
+   acpl [options] [itfile] [otfile]
+diff --git a/man/man1/amk_ccc.1.txt b/man/man1/amk_ccc.1.txt
+index 6b59f161..fa600b87 100644
+--- a/man/man1/amk_ccc.1.txt
++++ b/man/man1/amk_ccc.1.txt
+@@ -4,13 +4,13 @@ NAME
+ SYNOPSIS
+   amk_ccc [options] dim [tfile]
+ 
+-  amk_fft2 [options] dim [tfile]
++  amk_fft2 [options] [dim [tfile]]
+ 
+   amk_hy [options] dim [tfile]
+ 
+-  amk_m2 [options] dimX [dimY] [tfile]
++  amk_m2 [options] dimX [dimY [tfile]]
+ 
+-  amk_p2 [options] [wght0] [wght1] [tfile]
++  amk_p2 [options] wght0 [wght1 [tfile]]
+ 
+ DESCRIPTION
+   The amk_* programs create target architecture files for some common,
+@@ -45,7 +45,7 @@ DESCRIPTION
+ 
+   amk_p2 creates a weighted path graph topology comprising only two
+   vertices of weights wght0 and wght1. This is just a helper program,
+-  which builds a 'wcmplt' algorithmically-defined complete graph with
++  which builds a 'cmpltw' algorithmically-defined complete graph with
+   two vertices. It may be used to compute weighted bisections of a
+   graph.
+ 
+@@ -58,13 +58,13 @@ DESCRIPTION
+   and the lzma format ('.lzma').
+ 
+ OPTIONS
++  -h          Display some help.
++
+   -mmeth    For amk_m2 only. Perform either recursive dissection or
+               one-way dissection, according to the given method flag:
+               n  perform nested dissection (default).
+               o  perform one-way dissection (cut across Y, then X).
+ 
+-  -h          Display some help.
+-
+   -V          Display program version and copyright.
+ 
+ EXAMPLE
+diff --git a/man/man1/dgmap.1.txt b/man/man1/dgmap.1.txt
+index 1d2a452c..3341f43e 100644
+--- a/man/man1/dgmap.1.txt
++++ b/man/man1/dgmap.1.txt
+@@ -29,10 +29,10 @@ DESCRIPTION
+   topologies such as meshes and hypercubes, or decomposition-defined
+   architectures created by means of the amk_grf(1) program. See
+   gmap(1) for a description of target architectures. The resulting
+-  mapping is stored in file mfile. Eventual logging information (such
++  mapping is stored in file mfile. Optional logging information (such
+   as the one produced by option -v) is sent to file lfile. When file
+   names are not specified, data is read from standard input and
+-  written to standard output. Standard streams can also be explicitely
++  written to standard output. Standard streams can also be explicitly
+   represented by a dash '-'.
+ 
+   When the proper libraries have been included at compile time, dgmap
+@@ -43,7 +43,7 @@ DESCRIPTION
+   supported are the bzip2 format ('.bz2'), the gzip format ('.gz'),
+   and the lzma format ('.lzma').
+ 
+-  dgmap and dgpart base on implementations of the MPI interface to
++  dgmap and dgpart are based on implementations of the MPI interface to
+   spread work across the processing elements. They are therefore not
+   likely to be run directly, but instead through some launcher command
+   such as mpirun.
+@@ -55,6 +55,17 @@ OPTIONS
+ 	      ratio for recursive bipartitions. Exclusive with
+               the -m option.
+ 
++  -Copt     Choose execution context options according to one or
++              several options among:
++              d  deterministic behavior (even across multiple
++                 threads; implies 'f').
++              f  fixed random seed.
++              r  variable random seed.
++              u  non-deterministic behavior (may be faster with
++                 several threads).
++
++              Default behavior depends on compilation flags.
++
+   -copt     Choose default mapping strategy according to one or
+               several options among:
+               b  enforce load balance as much as possible.
+@@ -81,10 +92,16 @@ OPTIONS
+ 
+   -rpnum    Set root process for centralized files (default is 0).
+ 
++  -sobj     Force unit weights on obj, which is a set of one or more
++              characters which can be:
++              e  edges.
++              v  vertices.
++
+   -V          Display program version and copyright.
+ 
+-  -vverb    Set verbose mode to verb. It is a set of one of more
++  -vverb    Set verbose mode to verb. It is a set of one or more
+               characters which can be:
++              a  memory allocation information.
+               m  mapping information.
+               s  strategy information.
+               t  timing information.
+@@ -98,7 +115,7 @@ NOTE
+ 
+ EXAMPLES
+   Run dgpart on 5 processing elements to compute a partition into 7
+-  parts of graph brol.grf and save the resulting ordering to file brol.map.
++  parts of graph brol.grf and save the resulting mapping to file brol.map.
+ 
+     $ mpirun -np 5 dgpart 7 brol.grf brol.map
+ 
+diff --git a/man/man1/dgord.1.txt b/man/man1/dgord.1.txt
+index fe7842f2..e543df99 100644
+--- a/man/man1/dgord.1.txt
++++ b/man/man1/dgord.1.txt
+@@ -11,10 +11,10 @@ DESCRIPTION
+ 
+   Source graph file gfile is either a centralized graph file, or a set
+   of files representing fragments of a distributed graph. The resulting
+-  ordering is stored in file ofile. Eventual logging information (such
++  ordering is stored in file ofile. Optional logging information (such
+   as the one produced by option -v) is sent to file lfile. When file
+   names are not specified, data is read from standard input and
+-  written to standard output. Standard streams can also be explicitely
++  written to standard output. Standard streams can also be explicitly
+   represented by a dash '-'.
+ 
+   When the proper libraries have been included at compile time, dgord
+@@ -24,11 +24,24 @@ DESCRIPTION
+   compression formats which can be supported are the bzip2 format
+   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
+ 
+-  dgord bases on implementations of the MPI interface to spread work
++  dgord is based on implementations of the MPI interface to spread work
+   across the processing elements. It is therefore not likely to be run
+   directly, but instead through some launcher command such as mpirun.
+ 
+ OPTIONS
++  -b          Output block ordering data instead of plain ordering data.
++
++  -Copt     Choose execution context options according to one or
++              several options among:
++              d  deterministic behavior (even across multiple
++                 threads; implies 'f').
++              f  fixed random seed.
++              r  variable random seed.
++              u  non-deterministic behavior (may be faster with
++                 several threads).
++
++              Default behavior depends on compilation flags.
++
+   -copt     Choose default ordering strategy according to one or
+               several options among:
+               b  enforce load balance as much as possible.
+@@ -57,8 +70,9 @@ OPTIONS
+ 
+   -V          Display program version and copyright.
+ 
+-  -vverb    Set verbose mode to verb. It is a set of one of more
++  -vverb    Set verbose mode to verb. It is a set of one or more
+               characters which can be:
++              a  memory allocation information.
+               s  strategy information.
+               t  timing information.
+ 
+diff --git a/man/man1/dgscat.1.txt b/man/man1/dgscat.1.txt
+index 16b8df12..15b810ee 100644
+--- a/man/man1/dgscat.1.txt
++++ b/man/man1/dgscat.1.txt
+@@ -6,7 +6,7 @@ SYNOPSIS
+ 
+   dgscat [options] [igfile] [ogfile]
+ 
+-  gscat [options] [igfile] [ogfile]
++  gscat [options] nparts [igfile] [ogfile]
+ 
+ DESCRIPTION
+   The dggath program gathers distributed graphs into centralized
+@@ -20,12 +20,14 @@ DESCRIPTION
+   fragments of the corresponding distributed source graph.
+ 
+   The gscat program does exactly the same as dgscat, but does not
+-  require to be run in a parallel environment. Since gscat processes
++  need to be run in a parallel environment. Since gscat processes
+   the input centralized graph file as a text stream, it does not need
+   to load the full graph in memory before building the distributed
+   graph fragment files. It is therefore much less resource consuming,
+   but does not allow for the checking of graph consistency, as it has
+-  no global vision of the graph structure.
++  no global vision of the graph structure. Since it is not run in a
++  parallel environment, gscat takes as its first parameter the number
++  nparts of graph fragment files to create.
+ 
+   When file names are not specified, data is read from standard input
+   and written to standard output. Standard streams can also be
+@@ -39,8 +41,8 @@ DESCRIPTION
+   supported are the bzip2 format ('.bz2'), the gzip format ('.gz'),
+   and the lzma format ('.lzma').
+ 
+-  dggath and dgscat base on implementations of the MPI interface to
+-  spread work across the processing elements. It is therefore not
++  dggath and dgscat are based on implementations of the MPI interface
++  to spread work across the processing elements. They are therefore not
+   likely to be run directly, but instead through some launcher command
+   such as mpirun.
+ 
+@@ -95,11 +97,12 @@ OPTIONS
+ 
+   -inbr     For gscat only. Create an imbalanced distributed graph,
+               in which the distributed graph files for all processes
+-              will receive \textit{nbr} vertices of the graph, save
++              will receive nbr vertices of the graph, save
+               for the file for the last process, which will receive
+               all the remaining vertices.
+ 
+-  -rpnum    Set root process for centralized files (default is 0).
++  -rpnum    For dggath and dgscat only. Set root process for
++              centralized files (default is 0).
+ 
+   -V          Display program version and copyright.
+ 
+diff --git a/man/man1/dgtst.1.txt b/man/man1/dgtst.1.txt
+index 96da43b8..d7926a15 100644
+--- a/man/man1/dgtst.1.txt
++++ b/man/man1/dgtst.1.txt
+@@ -27,7 +27,7 @@ DESCRIPTION
+   compression formats which can be supported are the bzip2 format
+   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
+ 
+-  dgtst bases on implementations of the MPI interface to spread work
++  dgtst is based on implementations of the MPI interface to spread work
+   across the processing elements. It is therefore not likely to be run
+   directly, but instead through some launcher command such as mpirun.
+ 
+@@ -43,13 +43,12 @@ EXAMPLE
+ 
+     $ mpirun -np 5 dgtst brol.grf
+ 
+-  Run dgord on 5 processing elements to test the consistency of a
++  Run dgtst on 5 processing elements to test the consistency of a
+   distributed graph stored on graph fragment files brol5-0.dgr to
+-  brol5-4.dgr, and save the resulting ordering to file brol.ord (see
+-  dgscat(1) for an explanation of the '%p' and '%r' sequences in names
+-  of distributed graph fragments).
++  brol5-4.dgr (see dgscat(1) for an explanation of the '%p' and '%r'
++  sequences in names of distributed graph fragments).
+ 
+-    $ mpirun -np 5 dgtst brol%p-%r.dgr brol.ord
++    $ mpirun -np 5 dgtst brol%p-%r.dgr
+ 
+ SEE ALSO
+   dgscat(1), gtst(1), dgord(1).
+diff --git a/man/man1/gcv.1.txt b/man/man1/gcv.1.txt
+index 90928385..02b4b54c 100644
+--- a/man/man1/gcv.1.txt
++++ b/man/man1/gcv.1.txt
+@@ -27,18 +27,21 @@ OPTIONS
+   -h          Display some help.
+   -iifmt    Set format of input graph file, which can be:
+               bnum  Boeing-Harwell format. This is a matrix format.
+-                      Only square matrices are supported. Square matrices
+-                      with unsymmetric pattern are symmetrized. In
++                      Only assembled square matrices are supported. Square
++                      matrices with unsymmetric pattern are symmetrized. In
+                       case the file contains several matrices, the num
+-                      parameter allow the user to provide the index of
++                      parameter allows the user to provide the index of
+                       the matrix to convert, starting from 0. When the num
+-                      parameter is not set, it is assumed to be 0.
++                      parameter is not set, it is assumed to be 0. This is
++                      the default input format.
+               c       Chaco format. This is an adjacency graph
+                       format, also used by MeTiS.
+-              m       Matrix Market format. This is a matrix format
+-                      describing individual edges. Matrix pattern is
+-                      symmetrized, such that rectangular matrices are
+-                      eventually squared.
++              mbase  Matrix Market format. This is a matrix format
++                      describing individual edges. Only square matrices
++                      are supported. Matrix pattern is symmetrized. The
++                      base parameter allows the user to provide the base
++                      value of the indices in the file. When the base
++                      parameter is not set, it is assumed to be 1.
+               s       Scotch graph format. This is an adjacency graph format.
+   -oofmt    Set format of output graph file, which can be:
+               c  Chaco format.
+diff --git a/man/man1/gdump.1.txt b/man/man1/gdump.1.txt
+index 4a495bf5..698a555f 100644
+--- a/man/man1/gdump.1.txt
++++ b/man/man1/gdump.1.txt
+@@ -11,21 +11,18 @@ DESCRIPTION
+   calling the SCOTCH_graphBuild routine of the libScotch library.
+ 
+ OPTIONS
+-  -bbase    Set the base value of the graph described by the source
+-              code.
+-
+   -h          Display some help.
+ 
+-  -pprefix  Set the prefix to add to to all array names and to the
+-              graph buiding function name.
++  -pprefix  Set the prefix to add to all array names and to the
++              graph building function name.
+ 
+-  -ssuffix  Set the suffix to add to to all array names and to the
+-              graph buiding function name.
++  -ssuffix  Set the suffix to add to all array names and to the
++              graph building function name.
+ 
+   -V          Display program version and copyright.
+ 
+ EXAMPLE
+-  Create a soure C file 'brol.c' that corresponds to graph 'brol.grf',
++  Create a source C file 'brol.c' that corresponds to graph 'brol.grf',
+   with identifier and creation function name suffix '_brol'.
+ 
+     $ gdump -s_brol brol.grf brol.c
+diff --git a/man/man1/gmap.1.txt b/man/man1/gmap.1.txt
+index 4aa169fc..6e09dc0e 100644
+--- a/man/man1/gmap.1.txt
++++ b/man/man1/gmap.1.txt
+@@ -27,10 +27,10 @@ DESCRIPTION
+   the target architecture file tfile describes either algorithmically-coded
+   topologies such as meshes and hypercubes, or decomposition-defined
+   architectures created by means of the amk_grf(1) program. The resulting
+-  mapping is stored in file mfile. Eventual logging information (such
++  mapping is stored in file mfile. Optional logging information (such
+   as the one produced by option -v) is sent to file lfile. When file
+   names are not specified, data is read from standard input and
+-  written to standard output. Standard streams can also be explicitely
++  written to standard output. Standard streams can also be explicitly
+   represented by a dash '-'.
+ 
+   When the proper libraries have been included at compile time, gmap
+@@ -48,20 +48,40 @@ OPTIONS
+ 	      ratio for recursive bipartitions. Exclusive with
+               the -m option.
+ 
++  -Copt     Choose execution context options according to one or
++              several options among:
++              d  deterministic behavior (even across multiple
++                 threads; implies 'f').
++              f  fixed random seed.
++              r  variable random seed.
++              u  non-deterministic behavior (may be faster with
++                 several threads).
++
++              Default behavior depends on compilation flags.
++
+   -copt     Choose default mapping strategy according to one or
+               several options among:
+               b  enforce load balance as much as possible.
+               q  privilege quality over speed (default).
++              r  use only recursive bipartitioning.
+               s  privilege speed over quality.
+               t  enforce safety.
+ 
+               It is exclusive with the -m option.
+ 
++  -fffile   Read the list of fixed vertices from file ffile.
++
+   -h          Display some help.
+ 
+   -mstrat   Use sequential mapping strategy strat (see
+               Scotch user's manual for more information).
+ 
++  -o          Use partitioning with overlap, that is, compute
++              vertex-based partitions rather than edge-based
++              partitions. This option is only valid for graph
++              partitioning. It is exclusive with the -f, -q and -ro
++              options.
++
+   -q          (for gpart)
+   -qpwght   (for gmap)
+               Use the programs as graph clustering tools instead of
+@@ -70,9 +90,22 @@ OPTIONS
+               weight. For gmap, this number pwght has to be passed
+               after the option.
+ 
++  -roofile  Read the old mapping from file ofile (for remapping).
++
++  -rrval    Set edge migration ratio to val (for remapping; default
++              value is 1). It requires the -ro option.
++
++  -rvvfile  Read vertex migration costs from file vfile (for
++              remapping). It requires the -ro option.
++
++  -sobj     Force unit weights on obj, which is a set of one or more
++              characters which can be:
++              e  edges.
++              v  vertices.
++
+   -V          Display program version and copyright.
+ 
+-  -vverb    Set verbose mode to verb. It is a set of one of more
++  -vverb    Set verbose mode to verb. It is a set of one or more
+               characters which can be:
+               m  mapping information.
+               s  strategy information.
+@@ -89,7 +122,7 @@ TARGET ARCHITECTURES
+   cmplt dim                    unweighted complete graph of size dim.
+ 
+   cmpltw dim w0 w1 ... wdim-1  weighted complete graph of size
+-                               size and of respective loads
++                               dim and of respective loads
+                                w0, w1, ..., wdim-1.
+ 
+   hcub dim                     hypercube of dimension dim.
+@@ -101,7 +134,7 @@ TARGET ARCHITECTURES
+ 
+   mesh2D dimX dimY             2D mesh of dimX times dimY nodes.
+ 
+-  mesh3D dimX dimY dimZ        23 mesh of dimX times dimY times dimZ nodes.
++  mesh3D dimX dimY dimZ        3D mesh of dimX times dimY times dimZ nodes.
+ 
+   torus2D dimX dimY            2D torus of dimX times dimY nodes.
+ 
+@@ -126,7 +159,7 @@ MAPPINGS
+ 
+ EXAMPLES
+   Run gpart to compute a partition into 7 parts of graph 'brol.grf' and
+-  save the resulting ordering to file 'brol.map'.
++  save the resulting partition to file 'brol.map'.
+ 
+     $ gpart 7 brol.grf brol.map
+ 
+diff --git a/man/man1/gmk_hy.1.txt b/man/man1/gmk_hy.1.txt
+index 69426438..47dcf2a8 100644
+--- a/man/man1/gmk_hy.1.txt
++++ b/man/man1/gmk_hy.1.txt
+@@ -4,11 +4,11 @@ NAME
+ SYNOPSIS
+   gmk_hy [options] dim [ofile]
+ 
+-  gmk_m2 [options] [-gcfile] dimX dimY [ofile]
++  gmk_m2 [options] [-gcfile] dimX [dimY [ofile]]
+ 
+-  gmk_m3 [options] [-gcfile] dimX dimY dimZ [ofile]
++  gmk_m3 [options] [-gcfile] dimX [dimY [dimZ [ofile]]]
+ 
+-  gmk_ub2 [options] dim
++  gmk_ub2 [options] dim [ofile]
+ 
+ DESCRIPTION
+   The gmk_* programs create source graph files for some common,
+@@ -26,7 +26,7 @@ OPTIONS
+   -b base     For gmk_m2 and gmk_m3 only. Output graphs with base
+               value set to base. Default value is 0.
+ 
+-  -e          For gmk_m2 only. Build a 8-neighbor grid rather than a
++  -e          For gmk_m2 only. Build an 8-neighbor grid rather than a
+               4-neighbor grid.
+ 
+   -gcfile   For gmk_m2 and gmk_m3 only. Output graph vertex
+@@ -41,6 +41,9 @@ OPTIONS
+ 
+   -V          Display program version and copyright.
+ 
++  -y          For gmk_m2 and gmk_m3 only. Invert the y coordinate in the
++              produced geometry.
++
+ EXAMPLE
+   Create a 5x7 grid along with its geometry:
+ 
+diff --git a/man/man1/gmk_m2.1.txt b/man/man1/gmk_m2.1.txt
+index 9fe523cc..3e81a1af 100644
+--- a/man/man1/gmk_m2.1.txt
++++ b/man/man1/gmk_m2.1.txt
+@@ -2,9 +2,9 @@ NAME
+   gmk_m2, gmk_m3 - create 2D and 3D grid source graphs
+ 
+ SYNOPSIS
+-  gmk_m2 [options] [-bbval] [-gcfile] [-t] [-y] dimX dimY [ofile]
++  gmk_m2 [options] [-bbval] [-gcfile] [-t] [-y] dimX [dimY [ofile]]
+ 
+-  gmk_m3 [options] [-bbval] [-gcfile] [-t] [-y] dimX dimY dimZ [ofile]
++  gmk_m3 [options] [-bbval] [-gcfile] [-t] [-y] dimX [dimY [dimZ [ofile]]]
+ 
+ DESCRIPTION
+   The gmk_* programs create source graph files for some common,
+@@ -23,12 +23,12 @@ DESCRIPTION
+ 
+ OPTIONS
+   -bbval   Set the base value of the graph to bval. Default base value is 0.
+-  -e         Build a 8-neighbor grid rather than a 4-neighbor one (for
++  -e         Build an 8-neighbor grid rather than a 4-neighbor one (for
+              gmk_m2 only).
+   -gcfile  Output graph vertex coordinates (that is, geometry data to be used by
+ 	     gout) in file cfile.
+   -h         Display some help.
+-  -t         Builds a torus rather than a grid.
++  -t         Build a torus rather than a grid.
+   -V         Display program version and copyright.
+   -y         Invert y coordinate in geometry.
+ 
+@@ -38,7 +38,7 @@ EXAMPLE
+     $ gmk_m2 5 7 -b1 -g/tmp/m5x7.xyz /tmp/m5x7.grf
+ 
+ SEE ALSO
+-  gtst(1), gout(1), gmap(1), gord(1), gpart(1).
++  gtst(1), gout(1), gmap(1), gord(1).
+ 
+   Scotch user's manual.
+ 
+diff --git a/man/man1/gmk_msh.1.txt b/man/man1/gmk_msh.1.txt
+index 0c394492..c528b805 100644
+--- a/man/man1/gmk_msh.1.txt
++++ b/man/man1/gmk_msh.1.txt
+@@ -12,7 +12,12 @@ DESCRIPTION
+   element in the mesh which comprises the two associated nodes.
+ 
+ OPTIONS
++  -dnoconbr  Build a dual graph instead of a primal graph. Elements
++              are linked whenever they share at least noconbr nodes
++              (default value is 1).
++
+   -h          Display some help.
++
+   -V          Display program version and copyright.
+ 
+ EXAMPLE
+@@ -21,7 +26,7 @@ EXAMPLE
+     $ gmk_msh brol.msh brol.grf
+ 
+ SEE ALSO
+-  dgmap (1), dgord(1), gbase(1), gmap(1), gord(1), gtst(1), mmk_m2(1),
++  dgmap(1), dgord(1), gbase(1), gmap(1), gord(1), gtst(1), mmk_m2(1),
+   mord(1), mcv(1), mtst(1).
+ 
+   Scotch user's manual.
+diff --git a/man/man1/gmtst.1.txt b/man/man1/gmtst.1.txt
+index ea2ee39e..fdbc4664 100644
+--- a/man/man1/gmtst.1.txt
++++ b/man/man1/gmtst.1.txt
+@@ -21,7 +21,7 @@ DESCRIPTION
+   input and written to standard output. Standard streams can also be
+   explicitly represented by a dash '-'.
+ 
+-  When the proper libraries have been included at compile time, gtst
++  When the proper libraries have been included at compile time, gmtst
+   can directly handle compressed graphs, both as input and output. A
+   stream is treated as compressed whenever its name is postfixed with
+   a compressed file extension, such as in 'brol.grf.bz2' or '-.gz'. The
+@@ -31,6 +31,9 @@ DESCRIPTION
+ OPTIONS
+   -h          Display some help.
+ 
++  -o          Consider it is a partitioning with overlap (from gpart).
++              The target architecture must then be a complete graph.
++
+   -V          Display program version and copyright.
+ 
+ EXAMPLES
+diff --git a/man/man1/gord.1.txt b/man/man1/gord.1.txt
+index 04f69972..4375b57d 100644
+--- a/man/man1/gord.1.txt
++++ b/man/man1/gord.1.txt
+@@ -10,11 +10,11 @@ DESCRIPTION
+   sparse matrix.
+ 
+   Source graph file gfile can only be a centralized graph file. The
+-  resulting ordering is stored in file ofile. Eventual logging
++  resulting ordering is stored in file ofile. Optional logging
+   information (such as the one produced by option -v) is sent to file
+   lfile. When file names are not specified, data is read from standard
+   input and written to standard output. Standard streams can also be
+-  explicitely represented by a dash '-'.
++  explicitly represented by a dash '-'.
+ 
+   When the proper libraries have been included at compile time, gord
+   can directly handle compressed graphs, both as input and output. A
+@@ -24,6 +24,17 @@ DESCRIPTION
+   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
+ 
+ OPTIONS
++  -Copt     Choose execution context options according to one or
++              several options among:
++              d  deterministic behavior (even across multiple
++                 threads; implies 'f').
++              f  fixed random seed.
++              r  variable random seed.
++              u  non-deterministic behavior (may be faster with
++                 several threads).
++
++              Default behavior depends on compilation flags.
++
+   -copt     Choose default ordering strategy according to one or
+               several options among:
+               b  enforce load balance as much as possible.
+@@ -50,7 +61,7 @@ OPTIONS
+ 
+   -V          Display program version and copyright.
+ 
+-  -vverb    Set verbose mode to verb. It is a set of one of more
++  -vverb    Set verbose mode to verb. It is a set of one or more
+               characters which can be:
+               s  strategy information.
+               t  timing information.
+diff --git a/man/man1/gotst.1.txt b/man/man1/gotst.1.txt
+index 3e2a9ac0..cdf8b980 100644
+--- a/man/man1/gotst.1.txt
++++ b/man/man1/gotst.1.txt
+@@ -1,5 +1,5 @@
+ NAME
+-  gomtst - compute statistics on sparse matrix orderings
++  gotst - compute statistics on sparse matrix orderings
+ 
+ SYNOPSIS
+   gotst [options] [gfile] [ofile] [lfile]
+@@ -17,7 +17,7 @@ DESCRIPTION
+   read from standard input and written to standard output. Standard
+   streams can also be explicitly represented by a dash '-'.
+ 
+-  When the proper libraries have been included at compile time, gtst
++  When the proper libraries have been included at compile time, gotst
+   can directly handle compressed graphs, both as input and output. A
+   stream is treated as compressed whenever its name is postfixed with
+   a compressed file extension, such as in 'brol.grf.bz2' or '-.gz'. The
+@@ -32,7 +32,8 @@ DESCRIPTION
+ OPTIONS
+   -h          Display some help.
+ 
+-  -v          Do not account for vertex weights when computing factorization costs.
++  -v          Do not account for vertex weights when computing
++              factorization costs.
+ 
+   -V          Display program version and copyright.
+ 
+diff --git a/man/man1/gout.1.txt b/man/man1/gout.1.txt
+index 51ab2950..c1b0fcb5 100644
+--- a/man/man1/gout.1.txt
++++ b/man/man1/gout.1.txt
+@@ -18,7 +18,7 @@ DESCRIPTION
+   standard input and written to standard output. Standard streams can
+   also be explicitly represented by a dash '-'.
+ 
+-  When the proper libraries have been included at compile time, gtst
++  When the proper libraries have been included at compile time, gout
+   can directly handle compressed graphs, both as input and output. A
+   stream is treated as compressed whenever its name is postfixed with
+   a compressed file extension, such as in 'brol.grf.bz2' or '-.gz'. The
+@@ -26,8 +26,6 @@ DESCRIPTION
+   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
+ 
+ OPTIONS
+-  -h          Display some help.
+-
+   -ggeop    Geometry parameters, which can be an arbitrary
+               combination of any of the following code letters:
+               n  Do not read geometry data, when it is not
+@@ -41,7 +39,7 @@ OPTIONS
+   -mn         Do not read mapping data, when it is not available or
+               not required.
+ 
+-  -ooutp    Select the output file type and allows to provide
++  -ooutp    Select the output file type and allows one to provide
+               additional parameters between braces and separated
+               by commas:
+ 
+@@ -88,6 +86,16 @@ OPTIONS
+                  r  Remove cut edges.
+                  v  View cut edges.
+ 
++              v  VTK legacy ASCII file, to be viewed by means of
++                 programs such as paraview. The graph partition is
++                 represented as an integer scalar dataset called
++                 mapValues. Additional parameters for this output
++                 file type are:
++                 r  Remove cut edges.
++                 v  View cut edges.
++
++              Default option set is -ov{v}.
++
+   -V          Display program version and copyright.
+ 
+ EXAMPLES
+@@ -121,7 +129,7 @@ EXAMPLES
+ 
+ 
+ SEE ALSO
+-  gmap(1), gout(1), gtst(1).
++  gmap(1), gtst(1).
+ 
+   Scotch user's manual.
+ 
+diff --git a/man/man1/mcv.1.txt b/man/man1/mcv.1.txt
+index b4aafc18..1da54c04 100644
+--- a/man/man1/mcv.1.txt
++++ b/man/man1/mcv.1.txt
+@@ -30,13 +30,14 @@ OPTIONS
+               bnum  Boeing-Harwell format. This is an elemental
+                       matrix format. Only square matrices are supported. In
+                       case the file contains several matrices, the num
+-                      parameter allow the user to provide the index of
++                      parameter allows the user to provide the index of
+                       the matrix to convert, starting from 0. When the num
+-                      parameter is not set, it is assumed to be 0.
++                      parameter is not set, it is assumed to be 0. This is
++                      the default input format.
+               s       Scotch mesh format.
+ 
+   -oofmt    Set format of output mesh file, which can be:
+-              s  Scotch mesh format. This is the only possible choice at
++              s  Scotch mesh format. This is the only possible choice for
+                  the time being.
+  
+   -V          Display program version and copyright.
+diff --git a/man/man1/mmk_m2.1.txt b/man/man1/mmk_m2.1.txt
+index 3c0cb6d2..b10d93f1 100644
+--- a/man/man1/mmk_m2.1.txt
++++ b/man/man1/mmk_m2.1.txt
+@@ -2,9 +2,9 @@ NAME
+   mmk_m2, mmk_m3 - create source meshes
+ 
+ SYNOPSIS
+-  mmk_m2 [options] [-gcfile] dimX dimY [ofile]
++  mmk_m2 [options] [-gcfile] dimX [dimY [ofile]]
+ 
+-  mmk_m3 [options] [-gcfile] dimX dimY dimZ [ofile]
++  mmk_m3 [options] [-gcfile] dimX [dimY [dimZ [ofile]]]
+ 
+ DESCRIPTION
+   The mmk_* programs create source mesh files for some common,
+@@ -20,7 +20,7 @@ DESCRIPTION
+   (i,j+1,k+1), (i+1,j,k), (i+1,j,k+1), (i+1,j+1,k) and (i+1,j+1,k+1).
+ 
+ OPTIONS
+-  -gcfile  Output graph vertex coordinates (that is, geometry data to be used by
++  -gcfile  Output mesh vertex coordinates (that is, geometry data to be used by
+ 	     gout(1)) in file cfile.
+   -h         Display some help.
+   -V         Display program version and copyright.
+diff --git a/man/man1/mord.1.txt b/man/man1/mord.1.txt
+index d5b765ec..7d58b963 100644
+--- a/man/man1/mord.1.txt
++++ b/man/man1/mord.1.txt
+@@ -13,13 +13,13 @@ DESCRIPTION
+   with it.
+ 
+   Source mesh file mfile can only be a centralized mesh file. The
+-  resulting ordering is stored in file ofile. Eventual logging
++  resulting ordering is stored in file ofile. Optional logging
+   information (such as the one produced by option -v) is sent to file
+   lfile. When file names are not specified, data is read from standard
+   input and written to standard output. Standard streams can also be
+-  explicitely represented by a dash '-'.
++  explicitly represented by a dash '-'.
+ 
+-  When the proper libraries have been included at compile time, gord
++  When the proper libraries have been included at compile time, mord
+   can directly handle compressed meshes, both as input and output. A
+   stream is treated as compressed whenever its name is postfixed with
+   a compressed file extension, such as in 'brol.msh.bz2' or '-.gz'. The
+@@ -43,16 +43,9 @@ OPTIONS
+   -ostrat   Use sequential mesh ordering strategy strat (see
+               Scotch user's manual for more information).
+ 
+-  -ttfile   Save partitioning tree data to file tfile. Partitioning
+-              tree data specifies, for each node vertex, the index of the
+-              first node vertex of the parent block of the block to which
+-              the node vertex belongs. Altogether with the mapping data
+-              provided in file mfile, it allows one to rebuild the
+-              separator tree of the nested dissection process.
+-
+   -V          Display program version and copyright.
+ 
+-  -vverb    Set verbose mode to verb. It is a set of one of more
++  -vverb    Set verbose mode to verb. It is a set of one or more
+               characters which can be:
+               s  strategy information.
+               t  timing information.

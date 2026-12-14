@@ -1,0 +1,36 @@
+From 696a9ff5df97199d657aea6ff4bb0873e2427b22 Mon Sep 17 00:00:00 2001
+From: c4ffein <c4ffein@gmail.com>
+Date: Thu, 10 Dec 2026 19:37:43 +0000
+Subject: [PATCH 2/5] Remove outdated note from the dgmap man page
+
+The note states that, "at the time being (version 5.1)", dgmap can
+only compute partitions and rejects target architectures other than
+'cmplt' and 'wcmplt'. Parallel static mapping onto any target
+architecture is described in the PT-Scotch user's guide, and neither
+dgmap.c nor SCOTCH_dgraphMap() contain such a restriction any longer.
+
+To be dropped if the limitation still holds in some form.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ man/man1/dgmap.1.txt | 7 -------
+ 1 file changed, 7 deletions(-)
+
+diff --git a/man/man1/dgmap.1.txt b/man/man1/dgmap.1.txt
+index 3341f43e..375f0b53 100644
+--- a/man/man1/dgmap.1.txt
++++ b/man/man1/dgmap.1.txt
+@@ -106,13 +106,6 @@ OPTIONS
+               s  strategy information.
+               t  timing information.
+ 
+-NOTE
+-  At the time being (version 5.1), dgmap cannot compute full static
+-  mappings as gmap(1) does, but only partitions (that is, mappings
+-  onto unweighted or weighted complete graphs). Target architectures
+-  other than the 'cmplt' and 'wcmplt' ones will lead to an error
+-  message.
+-
+ EXAMPLES
+   Run dgpart on 5 processing elements to compute a partition into 7
+   parts of graph brol.grf and save the resulting mapping to file brol.map.
